@@ -166,6 +166,9 @@ def markdown(r: dict) -> str:
         "",
         f"Confusion matrix (shipped rules): {m['tp']} fakes flagged, {m['fn']} fakes missed, {m['fp']} genuine sites wrongly flagged, {m['tn']} genuine sites passed.",
         "",
+        f"\"Low risk\" is the only verdict that tells someone to go ahead: {r['flag_at_unverified']['fn']} of {r['n_fake']} fakes "
+        f"({pct(1 - r['flag_at_unverified']['recall'])}) received it. The other missed fakes were shown as Unverified.",
+        "",
         f"Maker-checker: {pct(mc['agreed'])} agreed, {pct(mc['riskier'])} one band apart, {pct(mc['under_review'])} sent to human review; "
         f"accuracy on the automatically decided sites was {pct(mc['auto_accuracy'])}. {mc['gates_downgraded']} gates failed to reproduce and were downgraded; "
         f"{mc['cloaking_found']} sites showed different content to different visitors.",

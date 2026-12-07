@@ -27,6 +27,8 @@ These sites come from the **holdout** half of every source. The calibrated point
 
 Confusion matrix (shipped rules): 117 fakes flagged, 67 fakes missed, 9 genuine sites wrongly flagged, 235 genuine sites passed.
 
+"Low risk" is the only verdict that tells someone to go ahead: 20 of 184 fakes (10.9%) received it. The other missed fakes were shown as Unverified.
+
 Maker-checker: 79.9% agreed, 19.2% one band apart, 0.9% sent to human review; accuracy on the automatically decided sites was 82.1%. 3 gates failed to reproduce and were downgraded; 3 sites showed different content to different visitors.
 
 | Source | Label | Sites | Flagged |
@@ -54,7 +56,9 @@ One caveat about the labels: Tranco ranks sites by traffic, not honesty. Its low
 |---|---:|---:|---:|---:|---|
 | [Baseline](benchmarks/runs/2026-12-07-baseline/latest.md) | 449 | 65.7% | 66.3% | 34.8% | First rules, hand-set points |
 | [Holdout 1](benchmarks/runs/2026-12-07-holdout-1/latest.md) | 459 | 80.0% | 72.9% | 14.1% | Gates fixed, points calibrated. The maker alone scored 81.5% with 9.2% false alarms; the checker still counted uncalibrated points, disagreed on half the sites and pushed them riskier |
-| Holdout 2 (table above) | | | | | The checker reads calibrated strengths; its thresholds were chosen on the calibration half. New sampling seed |
+| [Holdout 2](benchmarks/runs/2026-12-07-holdout-2/latest.md) (table above) | 428 | 82.2% | 63.6% | 3.7% | The checker reads calibrated strengths, with thresholds chosen on the calibration half; maker and checker now agree on 80% of sites. New sampling seed. Of the fakes not flagged, 47 of 67 were shown as "Unverified" rather than cleared: only 20 of 184 fakes (11%) got "Low risk" |
+
+The two holdout runs differ by more than the rule change explains (false alarms 9.2% → 3.3% for the maker alone), so read any single run as roughly ±5 points.
 
 The calibration runs are archived too ([1](benchmarks/runs/2026-12-07-calibration/latest.md), [2](benchmarks/runs/2026-12-07-calibration-2/latest.md)). No rule or weight was tuned on a holdout run.
 
