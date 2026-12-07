@@ -1,0 +1,262 @@
+{
+ "country": "US",
+ "questions": [
+  {
+   "id": "c1",
+   "question": "How did you come across this website?",
+   "answers": [
+    {
+     "text": "I typed the address or searched for it myself (unpaid result)",
+     "points": -1
+    },
+    {
+     "text": "Someone I know personally used it and recommended it",
+     "points": -2,
+     "key": "referral"
+    },
+    {
+     "text": "A sponsored search ad",
+     "points": 1
+    },
+    {
+     "text": "An ad or post on Facebook, Instagram, TikTok or YouTube",
+     "points": 2
+    },
+    {
+     "text": "A Facebook Marketplace or Craigslist listing that moved me off the platform",
+     "points": 2
+    },
+    {
+     "text": "An unexpected text, email or call (unpaid toll, package delivery, bank alert, job offer)",
+     "points": 3,
+     "key": "pushed"
+    },
+    {
+     "text": "A stranger who messaged me (\"wrong number\" text, social media DM, dating app)",
+     "points": 3,
+     "key": "pushed"
+    },
+    {
+     "text": "A pop-up on my computer told me to call a number or visit this site",
+     "points": "gate"
+    }
+   ],
+   "hint": "",
+   "multi": false
+  },
+  {
+   "id": "c2",
+   "question": "Where did the message come from?",
+   "hint": "Someone you know can still be a hacked account: check with them by phone.",
+   "answers": [
+    {
+     "text": "Nobody contacted me",
+     "points": "n/a"
+    },
+    {
+     "text": "Someone I know personally",
+     "points": -1
+    },
+    {
+     "text": "A 5 or 6 digit short code I've had texts from before",
+     "points": 0
+    },
+    {
+     "text": "An unknown 10-digit US number",
+     "points": 1
+    },
+    {
+     "text": "An email address, or a number from outside the US",
+     "points": 3
+    },
+    {
+     "text": "A social media account that is new, has few posts or uses someone else's photos",
+     "points": 2
+    }
+   ],
+   "multi": false
+  },
+  {
+   "id": "c3",
+   "question": "Who did they say they were?",
+   "answers": [
+    {
+     "text": "Nobody contacted me",
+     "points": "n/a"
+    },
+    {
+     "text": "A business I'd never heard of",
+     "points": 0
+    },
+    {
+     "text": "A company I already use (bank, Amazon, USPS, a toll agency, a utility)",
+     "points": 2,
+     "key": "known"
+    },
+    {
+     "text": "A recruiter or employer offering work",
+     "points": 2
+    },
+    {
+     "text": "A new friend or romantic interest",
+     "points": 2
+    },
+    {
+     "text": "A government agency (IRS, Social Security, police, a court)",
+     "points": 3
+    },
+    {
+     "text": "Someone offering to recover money I lost to a scam",
+     "points": "gate"
+    }
+   ],
+   "hint": "",
+   "multi": false
+  },
+  {
+   "id": "c4",
+   "question": "What are they asking you to do?",
+   "hint": "Pick all that apply.",
+   "multi": true,
+   "answers": [
+    {
+     "text": "Nothing yet",
+     "points": 0
+    },
+    {
+     "text": "Click a link to verify, pay or update your details",
+     "points": 1
+    },
+    {
+     "text": "Enter your card details, bank login or Social Security number",
+     "points": 3
+    },
+    {
+     "text": "Pay an upfront fee for a loan, job, prize, debt relief or credit repair",
+     "points": 3,
+     "key": "fee"
+    },
+    {
+     "text": "Pay by Zelle, Venmo, Cash App or wire transfer",
+     "points": 3,
+     "same_fact": "p2p"
+    },
+    {
+     "text": "Move the conversation to WhatsApp, Telegram or text",
+     "points": 2
+    },
+    {
+     "text": "Keep it secret, or not tell your bank why you're taking money out",
+     "points": 3
+    },
+    {
+     "text": "Pay with gift cards, cryptocurrency or a crypto ATM, or hand cash to a courier",
+     "points": "gate",
+     "same_fact": "irrev"
+    },
+    {
+     "text": "Share a one-time code, or install remote-access software (AnyDesk, TeamViewer)",
+     "points": "gate"
+    },
+    {
+     "text": "Move your money to a \"safe account\" to protect it",
+     "points": "gate"
+    },
+    {
+     "text": "Deposit a check they sent and send part of it back",
+     "points": "gate"
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "question": "Is there time pressure?",
+   "answers": [
+    {
+     "text": "No deadline",
+     "points": 0
+    },
+    {
+     "text": "A deadline I can check on the official site myself",
+     "points": 0
+    },
+    {
+     "text": "Pay today, or your account is suspended, fees go up or the deal is gone",
+     "points": 2,
+     "same_fact": "pressure"
+    },
+    {
+     "text": "Threats of arrest, a warrant or deportation",
+     "points": "gate"
+    }
+   ],
+   "hint": "",
+   "multi": false
+  },
+  {
+   "id": "c6",
+   "question": "How does the offer compare with others?",
+   "answers": [
+    {
+     "text": "Normal for the market",
+     "points": 0
+    },
+    {
+     "text": "Somewhat better than elsewhere",
+     "points": 1
+    },
+    {
+     "text": "Far too good: guaranteed returns or approval, rent or prices far below market, high pay for simple tasks",
+     "points": 3,
+     "same_fact": "promise"
+    }
+   ],
+   "hint": "",
+   "multi": false
+  },
+  {
+   "id": "c7",
+   "question": "Have you checked them independently?",
+   "answers": [
+    {
+     "text": "Called them on a number I looked up myself (statement, card, a site I typed in), and they confirmed",
+     "points": -3
+    },
+    {
+     "text": "Saw the office, property or item in person",
+     "points": -2
+    },
+    {
+     "text": "Haven't tried yet",
+     "points": 0
+    },
+    {
+     "text": "They refused a video call, a viewing, or any contact outside the chat",
+     "points": 3
+    }
+   ],
+   "hint": "",
+   "multi": false
+  },
+  {
+   "id": "c8",
+   "question": "Any history with them?",
+   "answers": [
+    {
+     "text": "First time dealing with them",
+     "points": 0
+    },
+    {
+     "text": "Used them before and got what I paid for",
+     "points": -2
+    },
+    {
+     "text": "They paid me small amounts first, and now want a bigger deposit",
+     "points": "gate"
+    }
+   ],
+   "hint": "",
+   "multi": false
+  }
+ ]
+}

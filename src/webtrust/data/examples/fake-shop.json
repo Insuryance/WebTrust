@@ -1,0 +1,39 @@
+{
+ "url": "https://hollowpine-outlet.shop/",
+ "now": "2026-12-07",
+ "note": "Synthetic fake shop.",
+ "routes": {
+  "https://hollowpine-outlet.shop": {
+   "text": "<!doctype html><html lang=\"en\"><head><title>Hollow Pine Outfitters | Closing Sale</title>\n<script>var Shopify = Shopify || {}; Shopify.shop = \"xr-store-48213.myshopify.com\";</script></head><body>\n<h1>STORE CLOSING - EVERYTHING 80% OFF</h1><p>Family-owned in Portland, Oregon since 1998. Hurry, only 3 left!</p>\n<div class=\"p\"><s>$249.00</s> <span>$49.80</span> Down Parka</div><div class=\"p\"><s>$189.00</s> <span>$37.80</span> Hiking Boots</div>\n<div class=\"p\"><s>$129.00</s> <span>$25.80</span> Fleece</div><div class=\"p\"><s>$99.00</s> <span>$19.80</span> Beanie</div>\n<div class=\"p\"><s>$399.00</s> <span>$79.80</span> Tent</div>\n<p>Orders ship from our warehouse in Shenzhen, delivery 10-20 business days. Add to cart. Checkout. Free shipping. Add to cart.</p>\n<p>All sales final. No refunds. Returns must be sent to our warehouse in China at buyer's cost.</p>\n<img src=\"/i/norton-secured.png\" alt=\"Norton Secured\"><a href=\"https://facebook.com/\">Facebook</a><a href=\"https://instagram.com/\">Instagram</a>\n<p>Contact: hollowpineoutlet@gmail.com</p><p>&copy; 2026 Hollow Pine</p>\n<script>setInterval(function(){document.getElementById('v').innerText=Math.floor(Math.random()*30)+' people viewing'},3000);\nvar names=[\"Jessica from Ohio\",\"Mark from Texas\"]; show(names[0]+' just purchased');</script><span id=\"v\"></span></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html"
+   }
+  },
+  "https://rdap.org/domain/hollowpine-outlet.shop": {
+   "text": "{\"objectClassName\": \"domain\", \"events\": [{\"eventAction\": \"registration\", \"eventDate\": \"2026-11-02T00:00:00Z\"}, {\"eventAction\": \"expiration\", \"eventDate\": \"2027-11-02T00:00:00Z\"}], \"status\": [\"active\"], \"entities\": [{\"roles\": [\"registrar\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"fn\", {}, \"text\", \"Example Registrar\"]]]}]}",
+   "status": 200,
+   "headers": {
+    "content-type": "application/rdap+json"
+   }
+  }
+ },
+ "dns": {
+  "hollowpine-outlet.shop MX": [],
+  "hollowpine-outlet.shop TXT": [],
+  "_dmarc.hollowpine-outlet.shop TXT": [],
+  "hollowpine-outlet.shop CAA": [],
+  "hollowpine-outlet.shop DS": []
+ },
+ "tls": {
+  "hollowpine-outlet.shop": {
+   "subject_o": null,
+   "issuer": "Let's Encrypt",
+   "not_before": "2026-11-03",
+   "not_after": "2027-02-01",
+   "san": [
+    "hollowpine-outlet.shop"
+   ]
+  }
+ }
+}

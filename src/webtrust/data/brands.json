@@ -1,0 +1,1100 @@
+{
+ "_about": "Brands most often impersonated in US scams, with the domains they really use. 'names' are matched in page titles and text; 'tokens' are matched inside domain labels. Edit freely: this is your own watchlist, not a third-party dataset.",
+ "brands": [
+  {
+   "name": "USPS",
+   "names": [
+    "USPS",
+    "United States Postal Service",
+    "U.S. Postal Service"
+   ],
+   "tokens": [
+    "usps"
+   ],
+   "domains": [
+    "usps.com",
+    "usps.gov",
+    "uspis.gov"
+   ]
+  },
+  {
+   "name": "UPS",
+   "names": [
+    "UPS My Choice"
+   ],
+   "tokens": [],
+   "domains": [
+    "ups.com"
+   ]
+  },
+  {
+   "name": "FedEx",
+   "names": [
+    "FedEx"
+   ],
+   "tokens": [
+    "fedex"
+   ],
+   "domains": [
+    "fedex.com"
+   ]
+  },
+  {
+   "name": "DHL",
+   "names": [
+    "DHL Express"
+   ],
+   "tokens": [],
+   "domains": [
+    "dhl.com"
+   ]
+  },
+  {
+   "name": "IRS",
+   "names": [
+    "Internal Revenue Service"
+   ],
+   "tokens": [],
+   "domains": [
+    "irs.gov"
+   ]
+  },
+  {
+   "name": "Social Security",
+   "names": [
+    "Social Security Administration"
+   ],
+   "tokens": [],
+   "domains": [
+    "ssa.gov"
+   ]
+  },
+  {
+   "name": "E-ZPass",
+   "names": [
+    "E-ZPass",
+    "EZPass",
+    "E-Z Pass"
+   ],
+   "tokens": [
+    "ezpass",
+    "e-zpass",
+    "ezpas"
+   ],
+   "domains": [
+    "e-zpassny.com",
+    "ezpassnj.com",
+    "e-zpassiag.com",
+    "ezpassmd.com",
+    "ezpassva.com",
+    "ezpassde.com",
+    "paturnpike.com",
+    "ezdrivema.com",
+    "ezpassmaineturnpike.com",
+    "ezpassnh.com",
+    "ezpassri.com"
+   ]
+  },
+  {
+   "name": "SunPass",
+   "names": [
+    "SunPass"
+   ],
+   "tokens": [
+    "sunpass"
+   ],
+   "domains": [
+    "sunpass.com"
+   ]
+  },
+  {
+   "name": "FasTrak",
+   "names": [
+    "FasTrak"
+   ],
+   "tokens": [
+    "fastrak"
+   ],
+   "domains": [
+    "bayareafastrak.org",
+    "thetollroads.com",
+    "fastrak.org"
+   ]
+  },
+  {
+   "name": "TxTag",
+   "names": [
+    "TxTag"
+   ],
+   "tokens": [
+    "txtag"
+   ],
+   "domains": [
+    "txtag.org"
+   ]
+  },
+  {
+   "name": "Peach Pass",
+   "names": [
+    "Peach Pass"
+   ],
+   "tokens": [
+    "peachpass"
+   ],
+   "domains": [
+    "peachpass.com"
+   ]
+  },
+  {
+   "name": "I-PASS",
+   "names": [
+    "I-PASS",
+    "Illinois Tollway"
+   ],
+   "tokens": [
+    "getipass",
+    "illinoistollway"
+   ],
+   "domains": [
+    "getipass.com",
+    "illinoistollway.com"
+   ]
+  },
+  {
+   "name": "Amazon",
+   "names": [
+    "Amazon.com",
+    "Amazon Prime"
+   ],
+   "tokens": [
+    "amazon",
+    "amzn"
+   ],
+   "domains": [
+    "amazon.com",
+    "amazon.co.uk",
+    "amazon.ca",
+    "amazon.de",
+    "amazon.in",
+    "amazon.co.jp",
+    "amazon.fr",
+    "amazon.es",
+    "amazon.it",
+    "amazon.com.au",
+    "amazonaws.com",
+    "amazon.jobs",
+    "amzn.to",
+    "aboutamazon.com"
+   ]
+  },
+  {
+   "name": "PayPal",
+   "names": [
+    "PayPal"
+   ],
+   "tokens": [
+    "paypal"
+   ],
+   "domains": [
+    "paypal.com",
+    "paypal.me",
+    "paypalobjects.com"
+   ]
+  },
+  {
+   "name": "Apple",
+   "names": [
+    "Apple ID",
+    "iCloud",
+    "Apple Support",
+    "Apple Pay"
+   ],
+   "tokens": [
+    "icloud",
+    "appleid"
+   ],
+   "domains": [
+    "apple.com",
+    "icloud.com",
+    "me.com"
+   ]
+  },
+  {
+   "name": "Microsoft",
+   "names": [
+    "Microsoft account",
+    "Microsoft 365",
+    "Office 365",
+    "OneDrive",
+    "SharePoint",
+    "Outlook Web App",
+    "Outlook.com",
+    "Microsoft Teams"
+   ],
+   "tokens": [
+    "microsoft",
+    "office365",
+    "outlook",
+    "onedrive",
+    "sharepoint"
+   ],
+   "domains": [
+    "microsoft.com",
+    "live.com",
+    "office.com",
+    "outlook.com",
+    "microsoftonline.com",
+    "office365.com",
+    "sharepoint.com",
+    "onedrive.com",
+    "msn.com",
+    "bing.com",
+    "azure.com",
+    "windows.net",
+    "xbox.com",
+    "skype.com",
+    "github.com",
+    "linkedin.com"
+   ]
+  },
+  {
+   "name": "Google",
+   "names": [
+    "Gmail",
+    "Google Account",
+    "Google Drive",
+    "Google Docs"
+   ],
+   "tokens": [
+    "gmail"
+   ],
+   "domains": [
+    "google.com",
+    "gmail.com",
+    "youtube.com",
+    "googleusercontent.com",
+    "gstatic.com",
+    "googleapis.com",
+    "blogger.com"
+   ]
+  },
+  {
+   "name": "Netflix",
+   "names": [
+    "Netflix"
+   ],
+   "tokens": [
+    "netflix",
+    "netf1ix"
+   ],
+   "domains": [
+    "netflix.com",
+    "nflxext.com"
+   ]
+  },
+  {
+   "name": "Meta",
+   "names": [
+    "Facebook",
+    "Instagram",
+    "Meta Business",
+    "WhatsApp",
+    "Meta Verified"
+   ],
+   "tokens": [
+    "facebook",
+    "instagram",
+    "whatsapp",
+    "metabusiness"
+   ],
+   "domains": [
+    "facebook.com",
+    "instagram.com",
+    "meta.com",
+    "whatsapp.com",
+    "fb.com",
+    "messenger.com",
+    "facebookblueprint.com",
+    "fb.me"
+   ]
+  },
+  {
+   "name": "Walmart",
+   "names": [
+    "Walmart"
+   ],
+   "tokens": [
+    "walmart"
+   ],
+   "domains": [
+    "walmart.com",
+    "walmart.ca",
+    "samsclub.com"
+   ]
+  },
+  {
+   "name": "Target",
+   "names": [
+    "Target Circle",
+    "Target.com"
+   ],
+   "tokens": [],
+   "domains": [
+    "target.com"
+   ]
+  },
+  {
+   "name": "Costco",
+   "names": [
+    "Costco"
+   ],
+   "tokens": [
+    "costco"
+   ],
+   "domains": [
+    "costco.com"
+   ]
+  },
+  {
+   "name": "Best Buy",
+   "names": [
+    "Best Buy",
+    "Geek Squad"
+   ],
+   "tokens": [
+    "bestbuy",
+    "geeksquad"
+   ],
+   "domains": [
+    "bestbuy.com",
+    "geeksquad.com"
+   ]
+  },
+  {
+   "name": "eBay",
+   "names": [
+    "eBay"
+   ],
+   "tokens": [
+    "ebay"
+   ],
+   "domains": [
+    "ebay.com",
+    "ebay.co.uk",
+    "ebay.de"
+   ]
+  },
+  {
+   "name": "Chase",
+   "names": [
+    "Chase Bank",
+    "JPMorgan Chase",
+    "Chase Online"
+   ],
+   "tokens": [
+    "jpmorgan",
+    "chasebank",
+    "chaseonline"
+   ],
+   "domains": [
+    "chase.com",
+    "jpmorgan.com",
+    "jpmorganchase.com"
+   ]
+  },
+  {
+   "name": "Bank of America",
+   "names": [
+    "Bank of America"
+   ],
+   "tokens": [
+    "bankofamerica",
+    "bofa"
+   ],
+   "domains": [
+    "bankofamerica.com",
+    "bofa.com",
+    "ml.com",
+    "merrilledge.com"
+   ]
+  },
+  {
+   "name": "Wells Fargo",
+   "names": [
+    "Wells Fargo"
+   ],
+   "tokens": [
+    "wellsfargo",
+    "wells-fargo"
+   ],
+   "domains": [
+    "wellsfargo.com",
+    "wf.com"
+   ]
+  },
+  {
+   "name": "Citi",
+   "names": [
+    "Citibank",
+    "Citi Cards"
+   ],
+   "tokens": [
+    "citibank"
+   ],
+   "domains": [
+    "citi.com",
+    "citibank.com",
+    "citicards.com"
+   ]
+  },
+  {
+   "name": "Capital One",
+   "names": [
+    "Capital One"
+   ],
+   "tokens": [
+    "capitalone"
+   ],
+   "domains": [
+    "capitalone.com"
+   ]
+  },
+  {
+   "name": "U.S. Bank",
+   "names": [
+    "U.S. Bank",
+    "US Bank"
+   ],
+   "tokens": [
+    "usbank"
+   ],
+   "domains": [
+    "usbank.com"
+   ]
+  },
+  {
+   "name": "PNC",
+   "names": [
+    "PNC Bank"
+   ],
+   "tokens": [
+    "pncbank"
+   ],
+   "domains": [
+    "pnc.com"
+   ]
+  },
+  {
+   "name": "Truist",
+   "names": [
+    "Truist"
+   ],
+   "tokens": [
+    "truist"
+   ],
+   "domains": [
+    "truist.com"
+   ]
+  },
+  {
+   "name": "American Express",
+   "names": [
+    "American Express",
+    "Amex"
+   ],
+   "tokens": [
+    "americanexpress",
+    "amex"
+   ],
+   "domains": [
+    "americanexpress.com",
+    "aexp.com"
+   ]
+  },
+  {
+   "name": "Discover",
+   "names": [
+    "Discover Card",
+    "Discover Bank"
+   ],
+   "tokens": [
+    "discovercard"
+   ],
+   "domains": [
+    "discover.com"
+   ]
+  },
+  {
+   "name": "Navy Federal",
+   "names": [
+    "Navy Federal Credit Union"
+   ],
+   "tokens": [
+    "navyfederal"
+   ],
+   "domains": [
+    "navyfederal.org"
+   ]
+  },
+  {
+   "name": "USAA",
+   "names": [
+    "USAA"
+   ],
+   "tokens": [
+    "usaa"
+   ],
+   "domains": [
+    "usaa.com"
+   ]
+  },
+  {
+   "name": "Zelle",
+   "names": [
+    "Zelle"
+   ],
+   "tokens": [
+    "zelle"
+   ],
+   "domains": [
+    "zellepay.com",
+    "zelle.com"
+   ]
+  },
+  {
+   "name": "Venmo",
+   "names": [
+    "Venmo"
+   ],
+   "tokens": [
+    "venmo"
+   ],
+   "domains": [
+    "venmo.com"
+   ]
+  },
+  {
+   "name": "Cash App",
+   "names": [
+    "Cash App"
+   ],
+   "tokens": [
+    "cashapp"
+   ],
+   "domains": [
+    "cash.app",
+    "cash.me",
+    "squareup.com",
+    "block.xyz"
+   ]
+  },
+  {
+   "name": "Coinbase",
+   "names": [
+    "Coinbase"
+   ],
+   "tokens": [
+    "coinbase"
+   ],
+   "domains": [
+    "coinbase.com",
+    "base.org"
+   ]
+  },
+  {
+   "name": "Binance",
+   "names": [
+    "Binance"
+   ],
+   "tokens": [
+    "binance"
+   ],
+   "domains": [
+    "binance.com",
+    "binance.us"
+   ]
+  },
+  {
+   "name": "Kraken",
+   "names": [
+    "Kraken Pro",
+    "Kraken Exchange"
+   ],
+   "tokens": [
+    "krakenexchange"
+   ],
+   "domains": [
+    "kraken.com"
+   ]
+  },
+  {
+   "name": "Crypto.com",
+   "names": [
+    "Crypto.com"
+   ],
+   "tokens": [],
+   "domains": [
+    "crypto.com"
+   ]
+  },
+  {
+   "name": "MetaMask",
+   "names": [
+    "MetaMask"
+   ],
+   "tokens": [
+    "metamask",
+    "metamusk"
+   ],
+   "domains": [
+    "metamask.io",
+    "consensys.io"
+   ]
+  },
+  {
+   "name": "Ledger",
+   "names": [
+    "Ledger Live"
+   ],
+   "tokens": [
+    "ledgerlive"
+   ],
+   "domains": [
+    "ledger.com"
+   ]
+  },
+  {
+   "name": "Trust Wallet",
+   "names": [
+    "Trust Wallet"
+   ],
+   "tokens": [
+    "trustwallet"
+   ],
+   "domains": [
+    "trustwallet.com"
+   ]
+  },
+  {
+   "name": "OpenSea",
+   "names": [
+    "OpenSea"
+   ],
+   "tokens": [
+    "opensea"
+   ],
+   "domains": [
+    "opensea.io"
+   ]
+  },
+  {
+   "name": "Uniswap",
+   "names": [
+    "Uniswap"
+   ],
+   "tokens": [
+    "uniswap"
+   ],
+   "domains": [
+    "uniswap.org",
+    "app.uniswap.org"
+   ]
+  },
+  {
+   "name": "Robinhood",
+   "names": [
+    "Robinhood"
+   ],
+   "tokens": [
+    "robinhood"
+   ],
+   "domains": [
+    "robinhood.com"
+   ]
+  },
+  {
+   "name": "Fidelity",
+   "names": [
+    "Fidelity Investments"
+   ],
+   "tokens": [
+    "fidelity"
+   ],
+   "domains": [
+    "fidelity.com"
+   ]
+  },
+  {
+   "name": "Charles Schwab",
+   "names": [
+    "Charles Schwab"
+   ],
+   "tokens": [
+    "schwab"
+   ],
+   "domains": [
+    "schwab.com"
+   ]
+  },
+  {
+   "name": "Vanguard",
+   "names": [
+    "Vanguard Investments",
+    "Vanguard Group"
+   ],
+   "tokens": [
+    "vanguard"
+   ],
+   "domains": [
+    "vanguard.com",
+    "investor.vanguard.com"
+   ]
+  },
+  {
+   "name": "Verizon",
+   "names": [
+    "Verizon"
+   ],
+   "tokens": [
+    "verizon"
+   ],
+   "domains": [
+    "verizon.com",
+    "verizonwireless.com"
+   ]
+  },
+  {
+   "name": "AT&T",
+   "names": [
+    "AT&T"
+   ],
+   "tokens": [],
+   "domains": [
+    "att.com",
+    "att.net"
+   ]
+  },
+  {
+   "name": "T-Mobile",
+   "names": [
+    "T-Mobile"
+   ],
+   "tokens": [
+    "tmobile",
+    "t-mobile"
+   ],
+   "domains": [
+    "t-mobile.com"
+   ]
+  },
+  {
+   "name": "Xfinity",
+   "names": [
+    "Xfinity",
+    "Comcast"
+   ],
+   "tokens": [
+    "xfinity",
+    "comcast"
+   ],
+   "domains": [
+    "xfinity.com",
+    "comcast.com",
+    "comcast.net"
+   ]
+  },
+  {
+   "name": "Spectrum",
+   "names": [
+    "Spectrum Internet",
+    "Charter Spectrum",
+    "Spectrum Mobile"
+   ],
+   "tokens": [],
+   "domains": [
+    "spectrum.com",
+    "spectrum.net",
+    "charter.com"
+   ]
+  },
+  {
+   "name": "Norton",
+   "names": [
+    "Norton 360",
+    "NortonLifeLock",
+    "Norton Antivirus",
+    "Norton Security"
+   ],
+   "tokens": [
+    "norton"
+   ],
+   "domains": [
+    "norton.com",
+    "gen.com",
+    "nortonlifelock.com"
+   ]
+  },
+  {
+   "name": "McAfee",
+   "names": [
+    "McAfee"
+   ],
+   "tokens": [
+    "mcafee"
+   ],
+   "domains": [
+    "mcafee.com"
+   ]
+  },
+  {
+   "name": "DocuSign",
+   "names": [
+    "DocuSign"
+   ],
+   "tokens": [
+    "docusign"
+   ],
+   "domains": [
+    "docusign.com",
+    "docusign.net"
+   ]
+  },
+  {
+   "name": "Adobe",
+   "names": [
+    "Adobe Document Cloud",
+    "Adobe Acrobat"
+   ],
+   "tokens": [
+    "adobe"
+   ],
+   "domains": [
+    "adobe.com",
+    "adobelogin.com"
+   ]
+  },
+  {
+   "name": "Dropbox",
+   "names": [
+    "Dropbox"
+   ],
+   "tokens": [
+    "dropbox"
+   ],
+   "domains": [
+    "dropbox.com"
+   ]
+  },
+  {
+   "name": "Steam",
+   "names": [
+    "Steam Community",
+    "Steam Support"
+   ],
+   "tokens": [
+    "steamcommunity",
+    "steampowered"
+   ],
+   "domains": [
+    "steampowered.com",
+    "steamcommunity.com"
+   ]
+  },
+  {
+   "name": "Roblox",
+   "names": [
+    "Roblox"
+   ],
+   "tokens": [
+    "roblox"
+   ],
+   "domains": [
+    "roblox.com"
+   ]
+  },
+  {
+   "name": "Disney+",
+   "names": [
+    "Disney+",
+    "Disney Plus"
+   ],
+   "tokens": [
+    "disneyplus"
+   ],
+   "domains": [
+    "disneyplus.com",
+    "disney.com"
+   ]
+  },
+  {
+   "name": "Spotify",
+   "names": [
+    "Spotify"
+   ],
+   "tokens": [
+    "spotify"
+   ],
+   "domains": [
+    "spotify.com"
+   ]
+  },
+  {
+   "name": "Ticketmaster",
+   "names": [
+    "Ticketmaster"
+   ],
+   "tokens": [
+    "ticketmaster"
+   ],
+   "domains": [
+    "ticketmaster.com",
+    "livenation.com"
+   ]
+  },
+  {
+   "name": "Airbnb",
+   "names": [
+    "Airbnb"
+   ],
+   "tokens": [
+    "airbnb"
+   ],
+   "domains": [
+    "airbnb.com"
+   ]
+  },
+  {
+   "name": "Booking.com",
+   "names": [
+    "Booking.com"
+   ],
+   "tokens": [],
+   "domains": [
+    "booking.com"
+   ]
+  },
+  {
+   "name": "LinkedIn",
+   "names": [
+    "LinkedIn"
+   ],
+   "tokens": [
+    "linkedin"
+   ],
+   "domains": [
+    "linkedin.com",
+    "lnkd.in"
+   ]
+  },
+  {
+   "name": "Indeed",
+   "names": [
+    "Indeed Jobs",
+    "Indeed.com"
+   ],
+   "tokens": [],
+   "domains": [
+    "indeed.com"
+   ]
+  },
+  {
+   "name": "Yahoo",
+   "names": [
+    "Yahoo Mail"
+   ],
+   "tokens": [
+    "yahoo"
+   ],
+   "domains": [
+    "yahoo.com",
+    "yahoo.net",
+    "aol.com"
+   ]
+  },
+  {
+   "name": "Shopify",
+   "names": [
+    "Shopify Payments"
+   ],
+   "tokens": [],
+   "domains": [
+    "shopify.com",
+    "myshopify.com"
+   ]
+  },
+  {
+   "name": "Telegram",
+   "names": [
+    "Telegram Web"
+   ],
+   "tokens": [],
+   "domains": [
+    "telegram.org",
+    "t.me"
+   ]
+  },
+  {
+   "name": "Uber",
+   "names": [
+    "Uber Account",
+    "Uber Eats"
+   ],
+   "tokens": [],
+   "domains": [
+    "uber.com"
+   ]
+  },
+  {
+   "name": "DoorDash",
+   "names": [
+    "DoorDash"
+   ],
+   "tokens": [
+    "doordash"
+   ],
+   "domains": [
+    "doordash.com"
+   ]
+  },
+  {
+   "name": "Medicare",
+   "names": [
+    "Medicare.gov"
+   ],
+   "tokens": [
+    "medicare"
+   ],
+   "domains": [
+    "medicare.gov",
+    "cms.gov"
+   ]
+  },
+  {
+   "name": "Federal Student Aid",
+   "names": [
+    "Federal Student Aid",
+    "StudentAid.gov"
+   ],
+   "tokens": [
+    "studentaid"
+   ],
+   "domains": [
+    "studentaid.gov",
+    "ed.gov"
+   ]
+  },
+  {
+   "name": "DMV",
+   "names": [
+    "Department of Motor Vehicles"
+   ],
+   "tokens": [],
+   "domains": [
+    "dmv.ca.gov",
+    "dmv.ny.gov",
+    "flhsmv.gov",
+    "txdmv.gov"
+   ]
+  }
+ ]
+}

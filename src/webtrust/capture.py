@@ -1,0 +1,264 @@
+"""Evidence capture: everything a scan looks at, collected once and hashed.
+
+The maker and the checker each build their own Capture from scratch (different profile,
+different time), which is what makes the maker-checker comparison independent.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import secrets
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Dict, List, Optional
+from urllib.parse import urljoin, urlparse
+
+from bs4 import BeautifulSoup
+
+from .domains import Host, parse_host
+from .net import BlockedHost, LiveClient
+
+ACCEPT_ANY = "*/*"
+
+KEY_PAGE = re.compile(r"about|contact|team|terms|privacy|legal|refund|return|shipping|faq|company|who-we-are|"
+                      r"our-story|disclosure|licen[cs]e|imprint|leadership|pricing|fees|careers|support", re.I)
+
+
+def normalize_url(url: str) -> str:
+    url = (url or "").strip()
+    if not url:
+        raise ValueError("empty URL")
+    if "://" not in url:
+        url = "https://" + url
+    p = urlparse(url)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        raise ValueError(f"not a web URL: {url}")
+    return url
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256((text or "").encode("utf-8", "replace")).hexdigest()[:16]
+
+
+@dataclass
+class Capture:
+    url: str
+    profile: str
+    host: Host
+    captured_at: str
+    status: Optional[int] = None
+    final_url: Optional[str] = None
+    headers: Dict[str, str] = field(default_factory=dict)
+    redirects: List[str] = field(default_factory=list)
+    pages: Dict[str, str] = field(default_factory=dict)      # url -> html, homepage first
+    scripts: Dict[str, str] = field(default_factory=dict)    # external script url -> source
+    robots: Optional[str] = None
+    sitemap: Optional[str] = None
+    rdap: Optional[dict] = None
+    dns: Dict[str, Optional[list]] = field(default_factory=dict)
+    tls: Optional[dict] = None
+    lookups: Dict[str, object] = field(default_factory=dict)  # optional public lookups (wayback, crt.sh)
+    errors: List[str] = field(default_factory=list)
+
+    @property
+    def reachable(self) -> bool:
+        return bool(self.pages)
+
+    @property
+    def home_html(self) -> str:
+        return next(iter(self.pages.values()), "")
+
+    def evidence(self) -> Dict[str, str]:
+        """Content hashes of every evidence item, so a reason can cite exactly what it saw."""
+        ev = {f"page:{u}": sha(h) for u, h in self.pages.items()}
+        ev.update({f"script:{u}": sha(s) for u, s in self.scripts.items()})
+        if self.rdap is not None:
+            ev["rdap"] = sha(json.dumps(self.rdap, sort_keys=True))
+        for k, v in self.dns.items():
+            ev[f"dns:{k}"] = sha(json.dumps(v))
+        if self.tls is not None:
+            ev["tls"] = sha(json.dumps(self.tls, sort_keys=True))
+        if self.redirects:
+            ev["redirects"] = sha(" > ".join(self.redirects))
+        return ev
+
+    def summary(self) -> dict:
+        return {"profile": self.profile, "captured_at": self.captured_at, "status": self.status,
+                "final_url": self.final_url, "redirects": self.redirects, "pages": list(self.pages),
+                "scripts": list(self.scripts), "rdap": self.rdap, "dns": self.dns, "tls": self.tls,
+                "lookups": self.lookups, "errors": self.errors, "evidence": self.evidence()}
+
+
+# ---------------------------------------------------------------- RDAP
+
+PRIVACY = ("redacted", "privacy", "proxy", "withheld", "data protected", "not disclosed", "gdpr", "domains by proxy")
+
+
+def _walk(entities):
+    for e in entities or []:
+        yield e
+        yield from _walk(e.get("entities"))
+
+
+def _vcard(e: dict) -> Optional[str]:
+    v = e.get("vcardArray")
+    if isinstance(v, list) and len(v) == 2:
+        for item in v[1]:
+            if isinstance(item, list) and item and item[0] in ("fn", "org") and len(item) >= 4 and item[3]:
+                return str(item[3])
+    return None
+
+
+def parse_rdap(text: str) -> Optional[dict]:
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(data, dict) or data.get("errorCode"):
+        return None
+    ev = {}
+    for e in data.get("events", []):
+        if isinstance(e, dict) and e.get("eventAction") and e.get("eventDate"):
+            ev.setdefault(e["eventAction"], e["eventDate"][:10])
+    registrar, privacy, registrant = None, False, None
+    for ent in _walk(data.get("entities")):
+        roles = ent.get("roles", [])
+        if "registrar" in roles and not registrar:
+            registrar = _vcard(ent)
+        if "registrant" in roles:
+            blob = json.dumps(ent).lower()
+            privacy = privacy or any(h in blob for h in PRIVACY)
+            registrant = registrant or _vcard(ent)
+    if registrant is None:
+        privacy = True
+    return {"created": ev.get("registration"), "expires": ev.get("expiration"), "changed": ev.get("last changed"),
+            "transferred": ev.get("transfer"), "registrar": registrar, "registrant": registrant,
+            "privacy": privacy, "status": [s.lower() for s in data.get("status", [])]}
+
+
+# ---------------------------------------------------------------- capture
+
+def _links(html: str, base: str, site: str, limit: int) -> List[str]:
+    soup = BeautifulSoup(html, "html.parser")
+    out, seen = [], {base.rstrip("/")}
+    for a in soup.find_all("a", href=True):
+        u = urljoin(base, a["href"]).split("#")[0]
+        p = urlparse(u)
+        if p.scheme not in ("http", "https") or parse_host(p.hostname or "").site != site:
+            continue
+        if not KEY_PAGE.search(p.path) or u.rstrip("/") in seen:
+            continue
+        seen.add(u.rstrip("/"))
+        out.append(u)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _script_srcs(html: str, base: str) -> List[str]:
+    soup = BeautifulSoup(html, "html.parser")
+    return [urljoin(base, s["src"]) for s in soup.find_all("script", src=True)]
+
+
+SKIP_SCRIPT = re.compile(r"googletagmanager|google-analytics|gstatic|jquery|bootstrap|cloudflare|recaptcha|"
+                         r"facebook\.net|hotjar|clarity\.ms|cdn\.shopify|wp-includes|wp-content/plugins/elementor", re.I)
+
+
+def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4, max_scripts: int = 5,
+            protocols: bool = True, lookups: bool = False, probes: bool = True) -> Capture:
+    client = client or LiveClient()
+    url = normalize_url(url)
+    host = parse_host(urlparse(url).hostname or "")
+    cap = Capture(url=url, profile=profile, host=host, captured_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+
+    def safe(label, fn, *a, **k):
+        try:
+            return fn(*a, **k)
+        except BlockedHost as exc:
+            cap.errors.append(f"blocked: {exc}")
+        except Exception as exc:  # a failing source never breaks a scan
+            cap.errors.append(f"{label}: {exc.__class__.__name__}: {exc}")
+        return None
+
+    home = safe("homepage", client.get, url, profile)
+    blocked = any(e.startswith("blocked") for e in cap.errors)
+    if home is not None:
+        cap.status, cap.final_url, cap.headers, cap.redirects = home.status, home.url, home.headers, home.redirects
+        if home.status == -1:
+            cap.errors.append(home.headers.get("x-webtrust-error", "tls error"))
+        elif home.ok and home.text.strip():
+            cap.pages[home.url] = home.text
+            final_site = parse_host(urlparse(home.url).hostname or "").site
+            for link in _links(home.text, home.url, final_site, max(0, max_pages - 1)):
+                r = safe(f"page {link}", client.get, link, profile)
+                if r is not None and r.ok and r.text.strip():
+                    cap.pages[r.url] = r.text
+            srcs = [s for s in _script_srcs(home.text, home.url) if not SKIP_SCRIPT.search(s)]
+            for s in srcs[:max_scripts]:
+                r = safe(f"script {s}", client.get, s, profile, "*/*", 400_000)
+                if r is not None and r.ok:
+                    cap.scripts[s] = r.text
+            origin = f"{urlparse(home.url).scheme}://{urlparse(home.url).netloc}"
+            r = safe("robots", client.get, origin + "/robots.txt", profile, "text/plain", 100_000)
+            if r is not None and r.status == 200 and "<html" not in r.text[:500].lower():
+                cap.robots = r.text
+            r = safe("sitemap", client.get, origin + "/sitemap.xml", profile, "application/xml", 300_000)
+            if r is not None and r.status == 200 and ("<urlset" in r.text[:3000] or "<sitemapindex" in r.text[:3000]):
+                cap.sitemap = r.text
+        else:
+            cap.errors.append(f"homepage returned HTTP {home.status}")
+    elif not blocked:
+        cap.errors.append("homepage did not load")
+
+    if probes and cap.pages and not blocked:
+        # kitphishr-style: walk up the path looking for open listings or zipped kits left on the server
+        found = []
+        path = urlparse(url).path
+        parts = [x for x in path.split("/") if x]
+        if parts and "." in parts[-1]:
+            parts = parts[:-1]
+        origin = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
+        for depth in range(len(parts), 0, -1)[:2]:
+            d = origin + "/" + "/".join(parts[:depth])
+            r = safe("probe", client.get, d + "/", profile, ACCEPT_ANY, 60_000)
+            if r is not None and r.status == 200 and re.search(r"<title>\s*Index of /", r.text, re.I):
+                zips = re.findall(r'href="([^"]+\.(?:zip|rar|7z|tar\.gz))"', r.text, re.I)
+                found.append(d + "/" + (zips[0] if zips else ""))
+            r = safe("probe", client.get, d + ".zip", profile, ACCEPT_ANY, 4_000)
+            if r is not None and r.status == 200 and "zip" in r.headers.get("content-type", ""):
+                found.append(d + ".zip")
+        cap.lookups["kit_probe"] = found
+
+    if protocols and not blocked:
+        reg = host.registrable
+        r = safe("rdap", client.get, f"https://rdap.org/domain/{reg}", profile, "application/rdap+json, application/json", 400_000)
+        cap.rdap = parse_rdap(r.text) if r is not None and r.status == 200 else None
+        for key, name, rtype in (("mx", reg, "MX"), ("txt", reg, "TXT"), ("dmarc", f"_dmarc.{reg}", "TXT"),
+                                 ("caa", reg, "CAA"), ("ds", reg, "DS"), ("ns", reg, "NS"),
+                                 ("wildcard", f"wt-{secrets.token_hex(4)}.{reg}", "A")):
+            cap.dns[key] = safe(f"dns {key}", client.dns, name, rtype)
+        if cap.pages and (cap.final_url or url).startswith("https"):
+            cap.tls = safe("tls", client.tls, urlparse(cap.final_url or url).hostname)
+        elif cap.status == -1:
+            cap.tls = {"error": "certificate failed verification"}
+
+    if lookups and not blocked:
+        reg = host.registrable
+        r = safe("wayback", client.get, f"https://web.archive.org/cdx/search/cdx?url={reg}&output=json&limit=1&fl=timestamp,original",
+                 profile, "application/json", 50_000)
+        if r is not None and r.status == 200:
+            try:
+                rows = json.loads(r.text or "[]")
+                cap.lookups["wayback_first"] = rows[1][0][:8] if len(rows) > 1 else ""
+            except (json.JSONDecodeError, IndexError):
+                pass
+        r = safe("crt.sh", client.get, f"https://crt.sh/?q={reg}&output=json&exclude=expired", profile, "application/json", 3_000_000)
+        if r is not None and r.status == 200:
+            try:
+                certs = json.loads(r.text or "[]")
+                dates = sorted(c.get("not_before", "")[:10] for c in certs if c.get("not_before"))
+                cap.lookups["crt_first"] = dates[0] if dates else ""
+            except json.JSONDecodeError:
+                pass
+    return cap

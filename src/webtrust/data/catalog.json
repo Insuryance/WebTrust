@@ -1,0 +1,2172 @@
+[
+ {
+  "id": "U-D01",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "RDAP",
+  "check": "Domain age",
+  "how": "Days since the RDAP \"registration\" event.",
+  "signal": "missing",
+  "points": "+2 under 90 days, +1 under a year, −2 over 3 years"
+ },
+ {
+  "id": "U-D02",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "RDAP",
+  "check": "Short registration term on a new domain",
+  "how": "RDAP expiration minus registration is 366 days or less, on a domain under a year old.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-D03",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "RDAP",
+  "check": "Recent ownership change on an old domain",
+  "how": "A \"last changed\" or \"transfer\" event in the last 90 days on a domain registered 2+ years ago: often an aged domain bought to look established.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-D04",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "RDAP",
+  "check": "Registry hold status",
+  "how": "RDAP status includes serverHold, clientHold or pendingDelete, which registries use for abuse and non-payment.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-D05",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Abused top-level domain",
+  "how": "Compare the TLD with your own static list of cheap, heavily abused TLDs (.xyz, .top, .shop, .online, .site, .icu, .buzz, .cfd, .sbs…).",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-D06",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Verified-only domain extension",
+  "how": ".bank and .insurance are issued only to verified institutions.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "U-D07",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Punycode or look-alike characters",
+  "how": "Hostname contains xn-- or mixes scripts, such as a Cyrillic \"а\" in place of a Latin \"a\".",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-D08",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Brand name inside an unrelated domain",
+  "how": "Domain or subdomain contains a brand from your own watchlist (banks, USPS, toll agencies, Amazon…) but the registrable domain is not the brand's.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-D09",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Keyword-stuffed name",
+  "how": "Registrable label of 25+ characters, 2+ hyphens, or 2+ trust words (secure, verify, official, support, login, refund, claim, pay).",
+  "signal": "missing",
+  "points": "+1, or +2 with trust words"
+ },
+ {
+  "id": "U-D10",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Free platform subdomain for a \"company\"",
+  "how": "Site lives on *.wixsite.com, *.vercel.app, *.netlify.app, *.github.io, *.web.app, *.square.site and similar, while claiming to be an established firm.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-D11",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Parked or for-sale domain",
+  "how": "Rendered page shows a registrar parking template or \"this domain may be for sale\".",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-D12",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "No mail exchange record",
+  "how": "No MX record, so the domain cannot receive email.",
+  "signal": "missing",
+  "points": "+1, or +2 if the site lists an address at this domain"
+ },
+ {
+  "id": "U-D13",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "No SPF record",
+  "how": "No TXT record starting v=spf1, although the domain is used for email.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-D14",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "Enforced DMARC policy",
+  "how": "A _dmarc TXT record with p=quarantine or p=reject.",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-D15",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "Paid business mail",
+  "how": "MX points to Google Workspace (aspmx.l.google.com) or Microsoft 365 (*.mail.protection.outlook.com).",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-D16",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "DNSSEC enabled",
+  "how": "A DS record is published for the domain.",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-D17",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "Wildcard DNS",
+  "how": "A random subdomain such as 8f3k2.example.com resolves: common in phishing kits and parked domains.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-D18",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "CAA record",
+  "how": "A CAA record limits which certificate authorities may issue for the domain: a sign of deliberate setup.",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-D19",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Site and email domains differ",
+  "how": "Contact emails use a different registrable domain from the website.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-D20",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Free webmail as the business contact",
+  "how": "Main contact address is Gmail, Outlook, Yahoo, Proton, iCloud or similar.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-T01",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "No HTTPS",
+  "how": "Site does not serve HTTPS, or a form posts over plain HTTP.",
+  "signal": "missing",
+  "points": "+2; gate for a login or payment form"
+ },
+ {
+  "id": "U-T02",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Broken certificate",
+  "how": "Certificate is expired, self-signed or issued for another hostname.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-T03",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Organisation named in the certificate",
+  "how": "OV or EV certificate with an O= field; compare it with the legal name on the site.",
+  "signal": "green",
+  "points": "−2 if it matches; +3 if it names another company"
+ },
+ {
+  "id": "U-T04",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Certificate shared with unrelated domains",
+  "how": "The certificate's Subject Alternative Names list many unrelated or brand-like domains: one operator, many sites.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-T05",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Security headers",
+  "how": "Strict-Transport-Security, Content-Security-Policy and X-Content-Type-Options present.",
+  "signal": "green",
+  "points": "−1 (hygiene, capped)"
+ },
+ {
+  "id": "U-T06",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Redirect chain",
+  "how": "Follow the link to the final page: URL shorteners, 3+ hops, or a final domain different from the one linked.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-T07",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Cloaking",
+  "how": "Load as a desktop browser, a phone, a search crawler and with a Facebook referrer. Materially different content means the site hides from reviewers.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-T08",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Delayed or script redirect",
+  "how": "JavaScript or meta refresh sends the visitor to another domain after the page loads.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-T09",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Hidden from search engines",
+  "how": "robots.txt disallows everything, or pages carry noindex, on a site claiming to be a public business.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-T10",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Bot or visitor gating",
+  "how": "Page blanks for headless browsers, or shows nothing until a click or a captcha, while working for normal visitors.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-T11",
+  "group": "TLS & HTTP",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Server reveals another site",
+  "how": "Default pages, error pages or headers mention a different domain or brand.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-H01",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Oldest dated upload",
+  "how": "Earliest year and month in asset paths such as /wp-content/uploads/2026/10/.",
+  "signal": "missing",
+  "points": "+2 if under 90 days"
+ },
+ {
+  "id": "U-H02",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Copyright years",
+  "how": "Footer © shows only the current year while the site claims a long history.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-H03",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Sitemap dates",
+  "how": "Earliest lastmod in sitemap.xml.",
+  "signal": "missing",
+  "points": "+2 if under 90 days"
+ },
+ {
+  "id": "U-H04",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Blog post dates",
+  "how": "Earliest post date; 10 or more posts published on the same day (bulk generated).",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-H05",
+  "group": "History",
+  "scope": "universal",
+  "method": "TLS",
+  "check": "Last-Modified headers",
+  "how": "Oldest Last-Modified date across images and static files.",
+  "signal": "missing",
+  "points": "+1 if all under 90 days"
+ },
+ {
+  "id": "U-H06",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Founding claim vs domain age",
+  "how": "\"Since 2009\" or \"15 years of experience\" against the RDAP registration date.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-H07",
+  "group": "History",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Customer counts vs age",
+  "how": "\"50,000 clients served\" on a domain a few months old.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-H08",
+  "group": "History",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "First certificate",
+  "how": "Earliest certificate for the domain in Certificate Transparency logs (crt.sh).",
+  "signal": "missing",
+  "points": "+2 if under 90 days"
+ },
+ {
+  "id": "U-H09",
+  "group": "History",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Archive continuity",
+  "how": "Internet Archive: date of first capture, and whether early captures show the same business.",
+  "signal": "contradiction",
+  "points": "+3 if a different business; −2 if 2+ years the same"
+ },
+ {
+  "id": "U-H10",
+  "group": "History",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Social accounts' age",
+  "how": "Join dates of the social profiles the site links to, against its claimed history.",
+  "signal": "contradiction",
+  "points": "+2 if all created recently"
+ },
+ {
+  "id": "U-L01",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Legal entity name",
+  "how": "An Inc., LLC, Corp., LP or PLLC name in the footer, terms or checkout.",
+  "signal": "missing",
+  "points": "+2 if absent on a site that takes money"
+ },
+ {
+  "id": "U-L02",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Consistent legal name",
+  "how": "The same legal name in footer, terms, privacy policy, checkout and receipts.",
+  "signal": "contradiction",
+  "points": "+3 if they differ"
+ },
+ {
+  "id": "U-L03",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Template leftovers",
+  "how": "\"[Company Name]\", \"Your Company LLC\", example.com, or another brand's name in the terms or privacy policy.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-L04",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Canonical and social tags point elsewhere",
+  "how": "rel=canonical, og:url or og:site_name names another domain or brand: a copied site.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-L05",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Foreign governing law",
+  "how": "Terms governed by Hong Kong, Cyprus, Seychelles or similar law, for a self-described US company.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-L06",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Privacy policy",
+  "how": "Missing, or names no company, while the site collects personal data.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-L07",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "State of formation stated",
+  "how": "\"A Delaware corporation\", \"a Texas LLC\".",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-L08",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "EIN format",
+  "how": "If an EIN is shown: NN-NNNNNNN, with a prefix on the IRS list of valid prefixes (00 and 07, for example, are never issued).",
+  "signal": "gate",
+  "points": "Gate if invalid"
+ },
+ {
+  "id": "U-L09",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Secretary of State record",
+  "how": "Search the legal name in its state of formation: status, formation date, principal address, officers.",
+  "signal": "green",
+  "points": "−3 on a full match; gate if not found or dissolved"
+ },
+ {
+  "id": "U-L10",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Recently formed entity",
+  "how": "Formed under 90 days ago, or after the year the site says it was founded.",
+  "signal": "contradiction",
+  "points": "+2, or +3 if it contradicts the site"
+ },
+ {
+  "id": "U-L11",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Registered agent is the only address",
+  "how": "The filing's principal address is the registered agent's.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-L12",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Public company claim",
+  "how": "Claims a ticker or \"publicly traded\": the name must appear in SEC EDGAR with filings.",
+  "signal": "gate",
+  "points": "Gate if absent"
+ },
+ {
+  "id": "U-L13",
+  "group": "Legal identity",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Copyright holder vs legal name",
+  "how": "The © holder differs from the legal entity.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-A01",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "US street address",
+  "how": "A parseable street, city, state and ZIP.",
+  "signal": "missing",
+  "points": "+1 if absent"
+ },
+ {
+  "id": "U-A02",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "ZIP matches state",
+  "how": "The ZIP's 3-digit prefix belongs to the stated state (a small static table).",
+  "signal": "contradiction",
+  "points": "+3 if not"
+ },
+ {
+  "id": "U-A03",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Conflicting addresses",
+  "how": "Different addresses across pages with no branch labels.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-A04",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Mailbox address",
+  "how": "\"PMB\", \"Box\", or a suite number at a shipping store.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-A05",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Mass registered-agent address",
+  "how": "Matches your static list of bulk registered-agent addresses, such as 1209 Orange St, Wilmington, DE.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-A06",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Street View",
+  "how": "What stands at the address: office, house, vacant lot, shipping store.",
+  "signal": "contradiction",
+  "points": "+3 if it can't be this business"
+ },
+ {
+  "id": "U-A07",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Valid US phone number",
+  "how": "NANP rules: area code and exchange start with 2–9 and aren't N11; 555-0100 to 555-0199 are reserved for fiction.",
+  "signal": "contradiction",
+  "points": "+3 if invalid or fictional"
+ },
+ {
+  "id": "U-A08",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Area code vs stated location",
+  "how": "The area code's state (static table) differs from the address state.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-A09",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Chat-app-only contact",
+  "how": "Only wa.me, t.me or Signal links; no number you can call.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-A10",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Contact form only",
+  "how": "No phone, email or address anywhere on the site.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-A11",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Support hours outside US time",
+  "how": "Hours given only in a non-US time zone.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-A12",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Maps listing",
+  "how": "A Google Maps listing that links back to this domain, with reviews spread over years.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "U-A13",
+  "group": "Address & phone",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Contact details only as images",
+  "how": "Address, phone or email rendered only as pictures, which resists copying and checking.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-P01",
+  "group": "People",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Named leadership",
+  "how": "Founders or executives named on About or Team pages.",
+  "signal": "missing",
+  "points": "+1 if nobody is named"
+ },
+ {
+  "id": "U-P02",
+  "group": "People",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Stock photo files",
+  "how": "Image names like shutterstock_123.jpg, or images served from stock photo hosts.",
+  "signal": "missing",
+  "points": "+1; gate if captioned as the team"
+ },
+ {
+  "id": "U-P03",
+  "group": "People",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Same photo, different names",
+  "how": "Perceptual hashes of team and testimonial photos repeat under different names.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-P04",
+  "group": "People",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Generated portraits",
+  "how": "Identical-size square portraits with no camera metadata and centred eyes, captioned as staff.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-P05",
+  "group": "People",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Profile links",
+  "how": "Team members link to individual LinkedIn profiles, not to linkedin.com itself.",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-P06",
+  "group": "People",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Officers in the state filing",
+  "how": "Named founders appear as officers or managers in the Secretary of State record.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "U-P07",
+  "group": "People",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Testimonial quality",
+  "how": "First names only, no location, stock faces, or the same sentences reused across testimonials.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-C01",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Placeholder text",
+  "how": "Lorem ipsum, \"Sample Page\", theme demo text.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-C02",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Other businesses named in the content",
+  "how": "Names or domains of other businesses in body text, image alt text or meta tags.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-C03",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Contradictions across pages",
+  "how": "Different founding years, headcounts, HQ cities or phone numbers on different pages.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-C04",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Low specificity",
+  "how": "Few checkable specifics (names, addresses, numbers, dates) per 1,000 words: generic generated copy.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-C05",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Urgency language",
+  "how": "\"Only 3 left\", \"offer ends tonight\", \"act now\".",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-C06",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Countdown that resets",
+  "how": "Reload, or open a fresh session: the timer starts over.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-C07",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Random activity counters",
+  "how": "\"27 people viewing\" changes randomly on every reload.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-C08",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Fake purchase pop-ups",
+  "how": "\"Jessica from Ohio just bought…\" cycled from a fixed list inside the page's own script.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-C09",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Trust seals that don't verify",
+  "how": "BBB, Norton, McAfee or \"Verified\" badges that are plain images, or don't link to the issuer's verification page for this domain.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-C10",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "\"As seen on\" logos without links",
+  "how": "Media logos with no link to an actual article.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-C11",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Hard-coded ratings",
+  "how": "Star ratings and review counts written into the HTML instead of loaded from a review platform; schema.org aggregateRating with no reviews.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-C12",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Non-US locale",
+  "how": "html lang, date formats, spelling or currency signs that don't fit a US business.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-C13",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Hidden text",
+  "how": "Keyword blocks hidden with display:none or text the same colour as the background.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-C14",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Dead social links",
+  "how": "Social icons link to \"#\", or to facebook.com or instagram.com with no profile.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-C15",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Broken internal links",
+  "how": "Share of internal links that return 404.",
+  "signal": "missing",
+  "points": "+1 if over 20%"
+ },
+ {
+  "id": "U-C16",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Tiny site, big claims",
+  "how": "Five pages or fewer for a firm claiming national scale.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-C17",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Celebrity or TV endorsements",
+  "how": "\"As seen on Shark Tank\", celebrity names next to a product.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-C18",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Government affiliation claims",
+  "how": "\"Government approved\", \"IRS partner\", \"official program\", with no link to a .gov site.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-C19",
+  "group": "Content & claims",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Writing quality",
+  "how": "Don't score it. Generated copy is flawless now, so grammar no longer separates real from fake.",
+  "signal": "info",
+  "points": "0"
+ },
+ {
+  "id": "U-B01",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Sensitive fields",
+  "how": "Forms ask for SSN, full card plus CVV, bank login, one-time codes or a crypto seed phrase outside a genuine checkout or sign-up.",
+  "signal": "gate",
+  "points": "Gate (a seed phrase field always)"
+ },
+ {
+  "id": "U-B02",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Where forms send data",
+  "how": "Form action or fetch target is another domain, api.telegram.org, a Discord webhook or a generic form service.",
+  "signal": "gate",
+  "points": "Gate for login or payment data"
+ },
+ {
+  "id": "U-B03",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Raw card fields",
+  "how": "Card number inputs sit in the page itself, not inside a Stripe, Braintree, Adyen, Square or PayPal hosted frame.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-B04",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Known payment processor",
+  "how": "Checkout loads Stripe, PayPal, Shopify Checkout, Square, Braintree or Adyen.",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "U-B05",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Checkout name mismatch",
+  "how": "The business name on the processor's checkout page differs from the brand.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-B06",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Irreversible payment instructions",
+  "how": "Zelle, Cash App $cashtags, Venmo, wire details, gift cards, or crypto addresses (BTC, ETH, USDT patterns) as the way to pay.",
+  "signal": "gate",
+  "points": "Gate for gift cards or crypto; +3 for payment apps"
+ },
+ {
+  "id": "U-B07",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "ABA routing number",
+  "how": "If one is shown, it must pass the 3-7-1 checksum.",
+  "signal": "gate",
+  "points": "Gate if it fails"
+ },
+ {
+  "id": "U-B08",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Right-click and devtools blocking",
+  "how": "Scripts disable right-click or text selection, or detect developer tools.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-B09",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Heavy obfuscation",
+  "how": "eval of packed strings or long base64 blobs on a simple brochure site.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-B10",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Browser-locker behaviour",
+  "how": "Full-screen takeover, back-button trapping, looping alerts or alarm audio.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-B11",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Automatic downloads",
+  "how": "The page starts downloading an .exe, .msi, .apk, .dmg or .mobileconfig file.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-B12",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "App offered outside the stores",
+  "how": "App offered as an APK or configuration profile instead of through the App Store or Google Play.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-B13",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Notification prompt on load",
+  "how": "Asks for push-notification permission before any interaction.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-B14",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Scripts from raw IPs",
+  "how": "JavaScript loaded from a bare IP address or a throwaway host.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "U-B15",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Tracking IDs",
+  "how": "Extract Google Analytics, Tag Manager, Meta Pixel, TikTok Pixel and AdSense IDs.",
+  "signal": "info",
+  "points": "Feeds U-B16"
+ },
+ {
+  "id": "U-B16",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Fingerprint shared with a flagged site",
+  "how": "Same tracking ID, phone, payment handle, favicon hash or template hash as a site you've already flagged (your own scan history).",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-B17",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Brand favicon or logo on an unrelated domain",
+  "how": "Favicon or logo hash matches a brand in your own watchlist.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-B18",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Wallet connection prompt",
+  "how": "Asks to connect a crypto wallet or sign a message as soon as the page loads.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-R01",
+  "group": "Reputation",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Scam reports",
+  "how": "Search \"name\" scam, \"domain\" reviews and the phone number in quotes.",
+  "signal": "gate",
+  "points": "Gate if reports match"
+ },
+ {
+  "id": "U-R02",
+  "group": "Reputation",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "BBB profile and Scam Tracker",
+  "how": "BBB profile and Scam Tracker entries for this name, phone number or domain.",
+  "signal": "contradiction",
+  "points": "+3 if Scam Tracker reports exist"
+ },
+ {
+  "id": "U-R03",
+  "group": "Reputation",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Regulator warnings",
+  "how": "SEC investor alerts, state attorney general or state financial regulator alerts naming the business.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-R04",
+  "group": "Reputation",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Independent reviews",
+  "how": "Reviews on Google, Trustpilot or Reddit spread over years.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "U-R05",
+  "group": "Reputation",
+  "scope": "universal",
+  "method": "Lookup",
+  "check": "Review burst",
+  "how": "Most reviews posted within a few weeks, from new accounts.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-I01",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Model",
+  "check": "Brand shown vs domain",
+  "how": "Detect the logo in the screenshot and brand names in the title and text, as Phishpedia, PhishIntention and KnowPhish do. If they name a watchlist brand whose real domains don't include this one, it's impersonation.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I02",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Model",
+  "check": "Page built to collect credentials or payment",
+  "how": "Classify whether the page's main purpose is collecting logins, card or bank details (PhishIntention's \"credential-requiring page\"). Raises the weight of any brand mismatch.",
+  "signal": "missing",
+  "points": "+1; turns U-I01 near-misses into gates"
+ },
+ {
+  "id": "U-I03",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Domain permutation of a watched brand",
+  "how": "Generate typo, homoglyph, bitsquat, insertion and transposition variants of each watchlist domain (the dnstwist and openSquat algorithms) and test whether this domain is one of them.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I04",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "HTML similarity to a brand's real page",
+  "how": "Fuzzy hash (TLSH or ssdeep) of the page against your stored capture of the brand's genuine page.",
+  "signal": "gate",
+  "points": "Gate above your similarity threshold"
+ },
+ {
+  "id": "U-I05",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Screenshot similarity to a brand's real page",
+  "how": "Perceptual hash of the rendered page against the genuine page's screenshot.",
+  "signal": "gate",
+  "points": "Gate above your similarity threshold"
+ },
+ {
+  "id": "U-I06",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "DNS",
+  "check": "Mail server on a look-alike domain",
+  "how": "A look-alike domain with its own MX record can receive mail meant for the brand (dnstwist's rogue-MX check).",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-I07",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Kit fingerprint rules",
+  "how": "Rules over title, HTML, DOM, scripts, CSS, cookies, headers and requested URLs, in the style of IOK's Sigma rules, matched against known phishing and scam kits.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I08",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Exposed kit archive",
+  "how": "Walk up the URL path for open directory listings or .zip files, as kitphishr does; kits are often left on the server.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I09",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Client-side visitor screening",
+  "how": "Scripts look up the visitor's IP, time how fast they act, or wait for mouse movement before showing content: anti-analysis behaviour typical of phishing pages.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-I10",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Device fingerprint sent away",
+  "how": "Canvas, WebGL or device fingerprints posted to another domain before any interaction.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-I11",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Keystrokes sent before submit",
+  "how": "Input fields stream what you type to a server before you press submit.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I12",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Resource files shared with a flagged site",
+  "how": "Hashes of scripts, stylesheets and images match files from a site you've already confirmed as fake (Lookyloo-style hash indexing of your own captures).",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-I13",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Third-party domain tree",
+  "how": "Count the domains the page loads from and the first-party share; keep the tree for clustering and review.",
+  "signal": "info",
+  "points": "Feeds U-I12"
+ },
+ {
+  "id": "U-I14",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Verified allowlist",
+  "how": "The exact domain is on your own list of businesses a person has verified (as eth-phishing-detect keeps an allowlist). Suppresses fuzzy look-alike flags; never overrides a confirmed gate.",
+  "signal": "green",
+  "points": "−3"
+ },
+ {
+  "id": "INV-01",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "BrokerCheck link",
+  "how": "Broker-dealer websites must link to FINRA BrokerCheck (FINRA Rule 2210(d)(8)).",
+  "signal": "contradiction",
+  "points": "+3 if a self-described broker has none"
+ },
+ {
+  "id": "INV-02",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Firm registration",
+  "how": "Firm appears on FINRA BrokerCheck or the SEC's adviser search under the same name and website.",
+  "signal": "green",
+  "points": "−3; gate if claimed and absent"
+ },
+ {
+  "id": "INV-03",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Form CRS",
+  "how": "Brokers and advisers serving retail clients post their Form CRS (relationship summary) on their website.",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "INV-04",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "\"SEC approved\" language",
+  "how": "\"SEC approved\", \"SEC certified\", \"government-backed returns\". The SEC doesn't approve investments.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-05",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Guaranteed or fixed returns",
+  "how": "Fixed daily, weekly or monthly percentages; \"no risk\".",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-06",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Deposit tiers and recruiting bonuses",
+  "how": "VIP levels by deposit size; commissions on other people's deposits.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-07",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Fee to withdraw",
+  "how": "FAQ says withdrawals need a tax, fee or account upgrade paid first.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-08",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Deposits to a pasted wallet address",
+  "how": "Deposit page shows a wallet address or QR code and names no custodian.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-09",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Fake live profits",
+  "how": "Dashboard or ticker numbers generated in the page's own script (Math.random, timed increments), not loaded from market data.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-10",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Offshore regulator only",
+  "how": "Cites only a non-US regulator (Seychelles, Vanuatu, St. Vincent…) while marketing to US customers.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-11",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "No identity checks",
+  "how": "\"No KYC\" or \"no ID needed\" for a US brokerage or exchange account.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-12",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "SIPC membership",
+  "how": "If the site claims SIPC membership, the firm appears on SIPC's member list.",
+  "signal": "gate",
+  "points": "Gate if claimed and absent"
+ },
+ {
+  "id": "INV-13",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Money services registration",
+  "how": "Exchanges and wallets: FinCEN MSB registration, and state licences in NMLS Consumer Access.",
+  "signal": "contradiction",
+  "points": "+3 if absent"
+ },
+ {
+  "id": "INV-14",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Clearing firm named",
+  "how": "Brokers name the clearing firm that holds customer assets.",
+  "signal": "missing",
+  "points": "+1 if missing"
+ },
+ {
+  "id": "INV-15",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "AI or bot profit promises",
+  "how": "\"AI trading bot\", \"quantum trading\", \"copy our signals\", with profit figures.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-16",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Profit screenshots as testimonials",
+  "how": "Testimonials built from screenshots of balances or withdrawals.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "INV-17",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Wallet-draining signatures",
+  "how": "Requests token approvals, \"permit\" or \"setApprovalForAll\" signatures.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-18",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "State scam lists",
+  "how": "Name or domain on a state regulator's list, such as the California DFPI Crypto Scam Tracker, or the SEC's list of unregistered soliciting entities.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "INV-19",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Trading app outside the stores",
+  "how": "App offered only as an APK, web clip or TestFlight invite.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "INV-20",
+  "group": "Investing & crypto",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Recovery services",
+  "how": "Offers to recover crypto or money lost to scams, for a fee.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "BANK-01",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Bank claim verified",
+  "how": "Anything calling itself a bank appears in FDIC BankFind (NCUA for credit unions) with this website.",
+  "signal": "gate",
+  "points": "Gate if absent"
+ },
+ {
+  "id": "BANK-02",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "\"FDIC insured\" with no partner bank",
+  "how": "A non-bank fintech claims FDIC insurance but names no bank (\"Banking services provided by …, Member FDIC\").",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "BANK-03",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Partner bank exists",
+  "how": "The named partner bank is active in FDIC BankFind.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "BANK-04",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Money transmitter licences",
+  "how": "Payment and remittance apps list their state licences and an NMLS ID.",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "BANK-05",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "NMLS ID verified",
+  "how": "NMLS Consumer Access shows the company and its licences.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "BANK-06",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Account disclosures",
+  "how": "Fee schedule, account agreement and error-resolution notice are linked.",
+  "signal": "missing",
+  "points": "+1 if missing"
+ },
+ {
+  "id": "BANK-07",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Card issuer statement",
+  "how": "\"Card issued by X Bank, N.A., pursuant to a licence from Visa/Mastercard.\"",
+  "signal": "green",
+  "points": "−1"
+ },
+ {
+  "id": "BANK-08",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Overreaching login",
+  "how": "Login asks for SSN, full card number and PIN together.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "BANK-09",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Bank-account linking",
+  "how": "Accounts link through an OAuth aggregator (Plaid, MX, Finicity), not a raw username and password form.",
+  "signal": "contradiction",
+  "points": "−1 with an aggregator; +3 for a raw form"
+ },
+ {
+  "id": "BANK-10",
+  "group": "Banking & payments",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "\"Safe account\" flows",
+  "how": "Pages telling visitors to move funds to protect them, or to \"verify\" an account by transferring money.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-01",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "APR disclosed",
+  "how": "Ads that state a rate must state it as an APR (Truth in Lending).",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "LEND-02",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Guaranteed approval",
+  "how": "\"Guaranteed approval\", \"no credit check\", \"approved instantly whatever your credit\".",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "LEND-03",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Upfront loan fee",
+  "how": "Insurance, processing or \"first payment\" fee before funds arrive, especially by gift card, wire or payment app.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-04",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "NMLS ID for mortgages",
+  "how": "Mortgage lenders and brokers show an NMLS ID.",
+  "signal": "contradiction",
+  "points": "+3 if missing"
+ },
+ {
+  "id": "LEND-05",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Lender licence verified",
+  "how": "NMLS Consumer Access or the state regulator lists the lender.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "LEND-06",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Credit repair paid upfront",
+  "how": "Credit repair that charges before the work is done, which the Credit Repair Organizations Act forbids.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-07",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Credit repair contract terms",
+  "how": "A written contract and the 3-day cancellation right are mentioned.",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "LEND-08",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "CPN or \"new credit identity\"",
+  "how": "Offers credit privacy numbers or a fresh credit file.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-09",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Debt relief upfront fees",
+  "how": "Fees charged before any debt is settled.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-10",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Student loan help that wants your FSA ID",
+  "how": "Asks for your Federal Student Aid login, or charges for forgiveness paperwork.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-11",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Mortgage relief upfront fees",
+  "how": "Fees before a loan modification is delivered.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "LEND-12",
+  "group": "Loans & credit",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "\"Government program\" framing",
+  "how": "Debt or loan offers presented as a federal programme, with no .gov link.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-01",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Deep discounts",
+  "how": "Median gap between compare-at and sale price across product pages.",
+  "signal": "contradiction",
+  "points": "+3 if over 60% on brand-name goods"
+ },
+ {
+  "id": "SHOP-02",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Uniform discount",
+  "how": "Nearly every product at the same percentage off.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-03",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Closing-down sale on a new site",
+  "how": "\"Store closing\" or \"retirement sale\" on a domain under a year old.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-04",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Unrelated product mix",
+  "how": "Catalogue spans unrelated categories: dresses, drills, pet beds.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-05",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Images taken from other stores",
+  "how": "Product image filenames, alt text or watermarks naming other brands or shops.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-06",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Store's internal handle",
+  "how": "The myshopify.com handle in the page script names a different brand.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-07",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Shipping origin vs local story",
+  "how": "Ships from overseas in 7–20 business days while claiming to be a US family business.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-08",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Return terms",
+  "how": "Returns go to an overseas address at the buyer's cost, or \"no refunds\".",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-09",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Return address vs business address",
+  "how": "The return address differs from the stated business address.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-10",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Checkout payment options",
+  "how": "Only Zelle, Cash App, crypto or gift cards at checkout.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "SHOP-11",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Checkout currency",
+  "how": "Prices show in dollars, but checkout charges another currency.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-12",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Pre-ticked subscription",
+  "how": "Pre-checked boxes or fine print add recurring charges; US law requires clear disclosure and consent.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-13",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "\"Free, just pay shipping\"",
+  "how": "A free trial or gift that needs card details.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-14",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "On-site reviews",
+  "how": "All five stars, clustered dates, or more reviews than the store's age allows.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "SHOP-15",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Official-store claim",
+  "how": "Claims to be a brand's official or authorised store: the brand's own site must list or link it.",
+  "signal": "gate",
+  "points": "Gate if it doesn't"
+ },
+ {
+  "id": "SHOP-16",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Same product, different prices",
+  "how": "One item priced differently on different pages.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "SHOP-17",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Order tracking accepts anything",
+  "how": "The tracking page returns a result for any made-up number.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "SHOP-18",
+  "group": "Online stores",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Store contact",
+  "how": "Email or form only; no phone number or address.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "JOB-01",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Pay to start",
+  "how": "Fees for training, equipment, background checks or \"activation\".",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "JOB-02",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Check to buy equipment",
+  "how": "Offers to send a check so you can buy equipment from \"their vendor\".",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "JOB-03",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Task or rating jobs",
+  "how": "Paid to like, rate or \"optimise\" products, with deposits needed to unlock tasks.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "JOB-04",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Sensitive data before an offer",
+  "how": "The application asks for SSN, bank details or ID before any interview.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "JOB-05",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Employer's own careers page",
+  "how": "A real company's name is used: its own careers page must list the same job.",
+  "signal": "gate",
+  "points": "Gate if it doesn't"
+ },
+ {
+  "id": "JOB-06",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Pay far above market for simple work",
+  "how": "\"$40 an hour, no experience, one hour a day.\"",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "JOB-07",
+  "group": "Jobs",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Chat-only interviews",
+  "how": "Interviews held only on Telegram, Signal or text.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "HOME-01",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Deposit before viewing",
+  "how": "Deposit or first month's rent before you can see the property.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "HOME-02",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Listing photos from elsewhere",
+  "how": "Watermarks, filenames or photo metadata naming another agency or site.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "HOME-03",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Broker licence shown",
+  "how": "The brokerage shows a state real estate licence number.",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "HOME-04",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Licence verified",
+  "how": "The state real estate commission lists the licence.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "HOME-05",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Unknown escrow company",
+  "how": "Payment routed through an \"escrow\" service with its own new website.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "HOME-06",
+  "group": "Rentals & real estate",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Listing address",
+  "how": "The property address is valid and its ZIP matches the city.",
+  "signal": "contradiction",
+  "points": "+3 if not"
+ },
+ {
+  "id": "TECH-01",
+  "group": "Tech support",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Brand claims on an unrelated domain",
+  "how": "Says it is Microsoft, Apple, Norton, McAfee or Geek Squad support.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "TECH-02",
+  "group": "Tech support",
+  "scope": "industry",
+  "method": "Browser",
+  "check": "Alarm banners with a phone number",
+  "how": "Virus or \"your computer is locked\" warnings with a number to call.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "TECH-03",
+  "group": "Tech support",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Remote-access downloads as the main action",
+  "how": "AnyDesk, TeamViewer QuickSupport or UltraViewer buttons front and centre.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "TECH-04",
+  "group": "Tech support",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Refund pages",
+  "how": "\"You were charged by mistake, call us for a refund.\"",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "TECH-05",
+  "group": "Tech support",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Installers on file-sharing sites",
+  "how": "Software downloads hosted on Mega, MediaFire or Google Drive.",
+  "signal": "missing",
+  "points": "+2"
+ },
+ {
+  "id": "GIVE-01",
+  "group": "Charities",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "IRS exempt status",
+  "how": "A 501(c)(3) claim must appear in IRS Tax Exempt Organization Search under the stated EIN.",
+  "signal": "gate",
+  "points": "Gate if absent"
+ },
+ {
+  "id": "GIVE-02",
+  "group": "Charities",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Disaster-timed domain",
+  "how": "Domain about a recent disaster, registered after it happened.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "GIVE-03",
+  "group": "Charities",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Donations only by payment app, crypto or gift card",
+  "how": "No card or check option.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "GIVE-04",
+  "group": "Charities",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "State charity registration",
+  "how": "Registered with the state attorney general where the state requires it.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "RX-01",
+  "group": "Health & pharmacy",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Prescription drugs without a prescription",
+  "how": "Sells prescription-only medicines with \"no prescription needed\".",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "RX-02",
+  "group": "Health & pharmacy",
+  "scope": "industry",
+  "method": "HTML",
+  "check": ".pharmacy domain",
+  "how": "A verified pharmacy domain.",
+  "signal": "green",
+  "points": "−2"
+ },
+ {
+  "id": "RX-03",
+  "group": "Health & pharmacy",
+  "scope": "industry",
+  "method": "Lookup",
+  "check": "Pharmacy licence",
+  "how": "The state board of pharmacy lists the pharmacy.",
+  "signal": "contradiction",
+  "points": "+3 if absent"
+ },
+ {
+  "id": "RX-04",
+  "group": "Health & pharmacy",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Pharmacist contact",
+  "how": "A licensed pharmacist to talk to, and a US address.",
+  "signal": "missing",
+  "points": "+2 if missing"
+ },
+ {
+  "id": "RX-05",
+  "group": "Health & pharmacy",
+  "scope": "industry",
+  "method": "HTML",
+  "check": "Miracle claims",
+  "how": "\"Cures\", \"FDA approved\" supplements, celebrity endorsements.",
+  "signal": "contradiction",
+  "points": "+3"
+ }
+]

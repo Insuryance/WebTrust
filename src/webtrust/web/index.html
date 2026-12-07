@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebTrust: is this website real?</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.55"/><feComposite in="SourceGraphic" operator="in"/></filter>
+</svg>
+
+<header class="bar">
+  <a class="mark" href="#check">WebTrust<small>Form WT-2, United States</small></a>
+  <nav aria-label="Sections">
+    <a href="#check" data-nav="check">Check a site</a>
+    <a href="#checks" data-nav="checks">The checks</a>
+    <a href="#accuracy" data-nav="accuracy">Accuracy</a>
+  </nav>
+</header>
+
+<main>
+  <section id="view-check" class="view">
+    <form id="scanform" class="intake" autocomplete="off">
+      <h1>Is this website real?</h1>
+      <p class="lede">Paste the address. Two independent scans look at the site, its domain and the way it asks for money, and must agree before you get a verdict.</p>
+      <div class="urlrow">
+        <label class="sr" for="url">Website address</label>
+        <input id="url" name="url" type="text" inputmode="url" spellcheck="false" placeholder="example-store.com" required>
+        <button id="go" type="submit">Check site</button>
+      </div>
+      <details id="ctx" class="ctx">
+        <summary>Add what happened to you <span id="ctxcount"></span></summary>
+        <p class="hint">How the link reached you often says more than the site itself. Answer what you can; everything is optional.</p>
+        <div id="questions"></div>
+      </details>
+      <p class="examples">Or open a saved example: <span id="examples"></span></p>
+    </form>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="result"></div>
+  </section>
+
+  <section id="view-checks" class="view" hidden>
+    <h1>The checks</h1>
+    <p class="lede" id="catlede">Every check, what it needs and how it is scored.</p>
+    <div class="filters">
+      <label class="sr" for="catq">Search the checks</label>
+      <input id="catq" type="search" placeholder="Search, e.g. Zelle, FINRA, cloaking">
+      <label class="tick"><input type="checkbox" id="catauto"> Automated only</label>
+    </div>
+    <div id="catalog"></div>
+  </section>
+
+  <section id="view-accuracy" class="view" hidden>
+    <h1>How accurate is it?</h1>
+    <div id="bench"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>An automated estimate, not a legal finding. A high score means the site could not be verified as a real business; it does not prove fraud. Kit rules from <a href="https://phish.report/IOK">phish.report/IOK</a> (ODbL); look-alike domains by <a href="https://github.com/elceef/dnstwist">dnstwist</a>.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+ "url": "https://quantumyield-ai.com/",
+ "now": "2026-12-07",
+ "note": "Synthetic crypto investment scam.",
+ "routes": {
+  "https://quantumyield-ai.com": {
+   "text": "<!doctype html><html><head><title>QuantumYield AI - Smart Crypto Investing</title></head><body>\n<h1>Earn 3.5% daily returns with our AI trading bot</h1><p>Guaranteed daily returns. Risk-free investment. SEC approved platform.</p>\n<p>Investment plans: Bronze, Silver, Gold. VIP level 3 unlocks higher payouts. Bitcoin, crypto, staking, trading, portfolio, returns.</p>\n<p>Deposit USDT to: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE</p><p>Regulated by the FSA Seychelles.</p>\n<p>Withdrawals: you must pay the 15% tax first before you can withdraw your profits.</p>\n<script>setInterval(()=>{document.getElementById('p').innerText='$'+(Math.random()*9000).toFixed(2)+' profit withdrawn'},2000)</script>\n<p id=\"p\"></p><a href=\"/app/qy-trade.apk\">Download our app</a></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html"
+   }
+  },
+  "https://rdap.org/domain/quantumyield-ai.com": {
+   "text": "{\"objectClassName\": \"domain\", \"events\": [{\"eventAction\": \"registration\", \"eventDate\": \"2026-10-20T00:00:00Z\"}, {\"eventAction\": \"expiration\", \"eventDate\": \"2027-10-20T00:00:00Z\"}], \"status\": [\"active\"], \"entities\": [{\"roles\": [\"registrar\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"fn\", {}, \"text\", \"Example Registrar\"]]]}]}",
+   "status": 200,
+   "headers": {
+    "content-type": "application/rdap+json"
+   }
+  }
+ },
+ "dns": {
+  "quantumyield-ai.com MX": [],
+  "quantumyield-ai.com TXT": [],
+  "_dmarc.quantumyield-ai.com TXT": [],
+  "quantumyield-ai.com CAA": [],
+  "quantumyield-ai.com DS": []
+ },
+ "tls": {
+  "quantumyield-ai.com": {
+   "subject_o": null,
+   "issuer": "Let's Encrypt",
+   "not_before": "2026-10-21",
+   "not_after": "2027-01-19",
+   "san": [
+    "quantumyield-ai.com"
+   ]
+  }
+ }
+}

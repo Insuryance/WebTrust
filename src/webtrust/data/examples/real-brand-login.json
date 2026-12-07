@@ -1,0 +1,52 @@
+{
+ "url": "https://www.paypal.com/signin",
+ "now": "2026-12-07",
+ "note": "Synthetic copy of a brand login page on the brand's real domain.",
+ "routes": {
+  "https://www.paypal.com/signin": {
+   "text": "<!doctype html><html lang=\"en\"><head><title>Log in to your PayPal account</title></head><body>\n<img src=\"/logo.svg\" alt=\"PayPal logo\"><form action=\"https://www.paypal.com/signin\" method=\"post\"><input type=\"email\" name=\"login_email\"><input type=\"password\" name=\"login_password\"></form>\n<a href=\"/privacy\">Privacy</a> <p>&copy; 1999-2026 PayPal, Inc. All rights reserved.</p></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html",
+    "strict-transport-security": "max-age=63072000",
+    "content-security-policy": "default-src 'self'"
+   }
+  },
+  "https://rdap.org/domain/paypal.com": {
+   "text": "{\"objectClassName\": \"domain\", \"events\": [{\"eventAction\": \"registration\", \"eventDate\": \"1999-07-15T00:00:00Z\"}, {\"eventAction\": \"expiration\", \"eventDate\": \"2029-07-15T00:00:00Z\"}], \"status\": [\"active\"], \"entities\": [{\"roles\": [\"registrar\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"fn\", {}, \"text\", \"Example Registrar\"]]]}, {\"roles\": [\"registrant\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"org\", {}, \"text\", \"Registrant Org\"]]]}]}",
+   "status": 200,
+   "headers": {
+    "content-type": "application/rdap+json"
+   }
+  }
+ },
+ "dns": {
+  "paypal.com MX": [
+   "10 mx1.paypal.com."
+  ],
+  "paypal.com TXT": [
+   "v=spf1 include:pp._spf.paypal.com ~all"
+  ],
+  "_dmarc.paypal.com TXT": [
+   "v=DMARC1; p=reject"
+  ],
+  "paypal.com CAA": [
+   "0 issue \"digicert.com\""
+  ],
+  "paypal.com DS": [
+   "1234 13 2 ABCD"
+  ]
+ },
+ "tls": {
+  "www.paypal.com": {
+   "subject_o": "PayPal, Inc.",
+   "issuer": "DigiCert Inc",
+   "not_before": "2026-06-01",
+   "not_after": "2027-06-01",
+   "san": [
+    "www.paypal.com",
+    "paypal.com"
+   ]
+  }
+ }
+}

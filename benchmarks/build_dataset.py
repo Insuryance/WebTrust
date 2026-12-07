@@ -1,0 +1,155 @@
+"""Build a fresh labelled set of live fake and genuine websites.
+
+Fake (label 1), sampled from public feeds of confirmed phishing and scam sites:
+  * OpenPhish community feed          https://openphish.com/feed.txt
+  * Phishing.Database, active links   github.com/Phishing-Database/Phishing.Database
+  * ScamSniffer, newest crypto scams  github.com/scamsniffer/scam-database
+Genuine (label 0), sampled from the Tranco top sites list (tranco-list.eu) across three
+popularity bands, so the set is not just famous brands.
+
+These feeds are used only to label the evaluation set. The scanner itself never reads them.
+Only sites that answer with a real HTML page right now are kept, because fakes go offline fast.
+
+    python benchmarks/build_dataset.py --fake 250 --real 250 --out benchmarks/dataset.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import random
+import re
+import sys
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from urllib.parse import urlparse
+
+import requests
+
+sys.path.insert(0, "src")
+from webtrust.domains import brand_owning, parse_host  # noqa: E402
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
+DEAD = re.compile(r"account (?:has been )?suspended|this site has been (?:suspended|disabled|blocked)|suspected phishing|"
+                  r"deceptive site|website (?:is )?(?:expired|unavailable)|domain (?:has )?expired|this domain is for sale|"
+                  r"buy this domain|site not found|404 not found|page not found|no such app|there isn't a github pages site here|"
+                  r"repository not found|has been taken down|reported for (?:abuse|phishing)|web page blocked", re.I)
+
+
+def get(url, **kw):
+    return requests.get(url, headers=UA, timeout=kw.pop("timeout", 60), **kw)
+
+
+def openphish():
+    try:
+        return [l.strip() for l in get("https://openphish.com/feed.txt").text.splitlines() if l.startswith("http")]
+    except Exception as exc:
+        print("openphish unavailable:", exc, file=sys.stderr)
+        return []
+
+
+def phishing_database():
+    try:
+        t = get("https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE-NOW.txt").text
+        return [l.strip() for l in t.splitlines() if l.startswith("http")]
+    except Exception as exc:
+        print("phishing.database unavailable:", exc, file=sys.stderr)
+        return []
+
+
+def scamsniffer(days=10):
+    out = []
+    for d in range(days):
+        day = (date.today() - timedelta(days=d)).isoformat()
+        try:
+            r = get(f"https://raw.githubusercontent.com/scamsniffer/scam-database/main/blacklist/archive/{day}.json")
+            if r.status_code == 200:
+                out += ["https://" + x for x in r.json().get("domains", [])]
+        except Exception:
+            continue
+    return out
+
+
+def tranco():
+    r = get("https://tranco-list.eu/top-1m.csv.zip", timeout=180)
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    rows = list(csv.reader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8")))
+    return [(int(rank), dom) for rank, dom in rows]
+
+
+def alive(url):
+    try:
+        r = requests.get(url, headers=UA, timeout=10, allow_redirects=True, stream=True)
+        body = r.raw.read(300_000, decode_content=True).decode(r.encoding or "utf-8", "replace")
+        r.close()
+        ok = r.status_code == 200 and "html" in r.headers.get("content-type", "") and len(body) > 400 and not DEAD.search(body[:20000])
+        return url if ok else None
+    except Exception:
+        return None
+
+
+def pick_live(cands, n, seed, label):
+    random.Random(seed).shuffle(cands)
+    seen, keep = set(), []
+    batch = 0
+    while len(keep) < n and batch * 120 < len(cands):
+        chunk = cands[batch * 120:(batch + 1) * 120]
+        batch += 1
+        chunk = [c for c in chunk if parse_host(urlparse(c[0]).hostname or "").site not in seen]
+        with ThreadPoolExecutor(32) as ex:
+            for (url, src), ok in zip(chunk, ex.map(lambda c: alive(c[0]), chunk)):
+                site = parse_host(urlparse(url).hostname or "").site
+                if ok and site not in seen and len(keep) < n:
+                    seen.add(site)
+                    keep.append((url, label, src))
+        print(f"  {label=}: {len(keep)}/{n} live after {batch * 120} tried", file=sys.stderr)
+    return keep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fake", type=int, default=250)
+    ap.add_argument("--real", type=int, default=250)
+    ap.add_argument("--seed", type=int, default=int(date.today().strftime("%Y%m%d")))
+    ap.add_argument("--out", default="benchmarks/dataset.csv")
+    a = ap.parse_args()
+
+    feeds = {"openphish": openphish(), "phishing.database": phishing_database(), "scamsniffer": scamsniffer()}
+    print({k: len(v) for k, v in feeds.items()}, file=sys.stderr)
+    fake = []
+    # Leave out pages hosted on a big brand's own domain (e.g. a Google Form): they test the platform, not the site.
+    for src, urls in feeds.items():
+        for u in urls:
+            h = urlparse(u).hostname or ""
+            if h and not (brand_owning(parse_host(h).registrable) and not parse_host(h).shared_platform):
+                fake.append((u, src))
+    # Balance the sources so no single feed dominates.
+    by = {}
+    for u, s in fake:
+        by.setdefault(s, []).append((u, s))
+    rng = random.Random(a.seed)
+    fake = []
+    for s, lst in by.items():
+        rng.shuffle(lst)
+        fake += lst[: a.fake * 3]
+
+    tr = tranco()
+    bands = [(1, 1_000, 0.2), (1_001, 50_000, 0.4), (50_001, 500_000, 0.4)]
+    real = []
+    for lo, hi, share in bands:
+        pool = [d for r, d in tr if lo <= r <= hi]
+        rng.shuffle(pool)
+        real += [(f"https://{d}/", f"tranco {lo:,}-{hi:,}") for d in pool[: int(a.real * share * 4)]]
+
+    rows = pick_live(fake, a.fake, a.seed, 1) + pick_live(real, a.real, a.seed + 1, 0)
+    with open(a.out, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["url", "label", "source"])
+        w.writerows(rows)
+    print(f"wrote {len(rows)} rows to {a.out}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

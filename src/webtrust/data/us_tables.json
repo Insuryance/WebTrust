@@ -1,0 +1,645 @@
+{
+ "_about": "Small static US reference tables shipped with the code. Sources: USPS ZIP prefix allocations, IRS valid EIN prefixes, NANP numbering rules, and commonly used bulk registered-agent addresses.",
+ "zip3_ranges": [
+  [
+   "005",
+   "005",
+   "NY"
+  ],
+  [
+   "010",
+   "027",
+   "MA"
+  ],
+  [
+   "028",
+   "029",
+   "RI"
+  ],
+  [
+   "030",
+   "038",
+   "NH"
+  ],
+  [
+   "039",
+   "049",
+   "ME"
+  ],
+  [
+   "050",
+   "054",
+   "VT"
+  ],
+  [
+   "055",
+   "055",
+   "MA"
+  ],
+  [
+   "056",
+   "059",
+   "VT"
+  ],
+  [
+   "060",
+   "069",
+   "CT"
+  ],
+  [
+   "070",
+   "089",
+   "NJ"
+  ],
+  [
+   "100",
+   "149",
+   "NY"
+  ],
+  [
+   "150",
+   "196",
+   "PA"
+  ],
+  [
+   "197",
+   "199",
+   "DE"
+  ],
+  [
+   "200",
+   "200",
+   "DC"
+  ],
+  [
+   "201",
+   "201",
+   "VA"
+  ],
+  [
+   "202",
+   "205",
+   "DC"
+  ],
+  [
+   "206",
+   "219",
+   "MD"
+  ],
+  [
+   "220",
+   "246",
+   "VA"
+  ],
+  [
+   "247",
+   "268",
+   "WV"
+  ],
+  [
+   "270",
+   "289",
+   "NC"
+  ],
+  [
+   "290",
+   "299",
+   "SC"
+  ],
+  [
+   "300",
+   "319",
+   "GA"
+  ],
+  [
+   "320",
+   "339",
+   "FL"
+  ],
+  [
+   "341",
+   "349",
+   "FL"
+  ],
+  [
+   "350",
+   "369",
+   "AL"
+  ],
+  [
+   "370",
+   "385",
+   "TN"
+  ],
+  [
+   "386",
+   "397",
+   "MS"
+  ],
+  [
+   "398",
+   "399",
+   "GA"
+  ],
+  [
+   "400",
+   "427",
+   "KY"
+  ],
+  [
+   "430",
+   "459",
+   "OH"
+  ],
+  [
+   "460",
+   "479",
+   "IN"
+  ],
+  [
+   "480",
+   "499",
+   "MI"
+  ],
+  [
+   "500",
+   "528",
+   "IA"
+  ],
+  [
+   "530",
+   "549",
+   "WI"
+  ],
+  [
+   "550",
+   "567",
+   "MN"
+  ],
+  [
+   "569",
+   "569",
+   "DC"
+  ],
+  [
+   "570",
+   "577",
+   "SD"
+  ],
+  [
+   "580",
+   "588",
+   "ND"
+  ],
+  [
+   "590",
+   "599",
+   "MT"
+  ],
+  [
+   "600",
+   "629",
+   "IL"
+  ],
+  [
+   "630",
+   "658",
+   "MO"
+  ],
+  [
+   "660",
+   "679",
+   "KS"
+  ],
+  [
+   "680",
+   "693",
+   "NE"
+  ],
+  [
+   "700",
+   "714",
+   "LA"
+  ],
+  [
+   "716",
+   "729",
+   "AR"
+  ],
+  [
+   "730",
+   "732",
+   "OK"
+  ],
+  [
+   "733",
+   "733",
+   "TX"
+  ],
+  [
+   "734",
+   "749",
+   "OK"
+  ],
+  [
+   "750",
+   "799",
+   "TX"
+  ],
+  [
+   "800",
+   "816",
+   "CO"
+  ],
+  [
+   "820",
+   "831",
+   "WY"
+  ],
+  [
+   "832",
+   "838",
+   "ID"
+  ],
+  [
+   "840",
+   "847",
+   "UT"
+  ],
+  [
+   "850",
+   "865",
+   "AZ"
+  ],
+  [
+   "870",
+   "884",
+   "NM"
+  ],
+  [
+   "885",
+   "885",
+   "TX"
+  ],
+  [
+   "889",
+   "898",
+   "NV"
+  ],
+  [
+   "900",
+   "961",
+   "CA"
+  ],
+  [
+   "967",
+   "968",
+   "HI"
+  ],
+  [
+   "970",
+   "979",
+   "OR"
+  ],
+  [
+   "980",
+   "994",
+   "WA"
+  ],
+  [
+   "995",
+   "999",
+   "AK"
+  ]
+ ],
+ "valid_ein_prefixes": [
+  "01",
+  "02",
+  "03",
+  "04",
+  "05",
+  "06",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "20",
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
+  "45",
+  "46",
+  "47",
+  "48",
+  "50",
+  "51",
+  "52",
+  "53",
+  "54",
+  "55",
+  "56",
+  "57",
+  "58",
+  "59",
+  "60",
+  "61",
+  "62",
+  "63",
+  "64",
+  "65",
+  "66",
+  "67",
+  "68",
+  "71",
+  "72",
+  "73",
+  "74",
+  "75",
+  "76",
+  "77",
+  "80",
+  "81",
+  "82",
+  "83",
+  "84",
+  "85",
+  "86",
+  "87",
+  "88",
+  "90",
+  "91",
+  "92",
+  "93",
+  "94",
+  "95",
+  "98",
+  "99"
+ ],
+ "registered_agent_addresses": [
+  "1209 orange st",
+  "251 little falls dr",
+  "8 the green",
+  "30 n gould st",
+  "1712 pioneer ave",
+  "3411 silverside rd",
+  "2810 n church st",
+  "16192 coastal hwy",
+  "1910 thomes ave",
+  "401 ryland st"
+ ],
+ "states": {
+  "AL": "Alabama",
+  "AK": "Alaska",
+  "AZ": "Arizona",
+  "AR": "Arkansas",
+  "CA": "California",
+  "CO": "Colorado",
+  "CT": "Connecticut",
+  "DE": "Delaware",
+  "DC": "District of Columbia",
+  "FL": "Florida",
+  "GA": "Georgia",
+  "HI": "Hawaii",
+  "ID": "Idaho",
+  "IL": "Illinois",
+  "IN": "Indiana",
+  "IA": "Iowa",
+  "KS": "Kansas",
+  "KY": "Kentucky",
+  "LA": "Louisiana",
+  "ME": "Maine",
+  "MD": "Maryland",
+  "MA": "Massachusetts",
+  "MI": "Michigan",
+  "MN": "Minnesota",
+  "MS": "Mississippi",
+  "MO": "Missouri",
+  "MT": "Montana",
+  "NE": "Nebraska",
+  "NV": "Nevada",
+  "NH": "New Hampshire",
+  "NJ": "New Jersey",
+  "NM": "New Mexico",
+  "NY": "New York",
+  "NC": "North Carolina",
+  "ND": "North Dakota",
+  "OH": "Ohio",
+  "OK": "Oklahoma",
+  "OR": "Oregon",
+  "PA": "Pennsylvania",
+  "RI": "Rhode Island",
+  "SC": "South Carolina",
+  "SD": "South Dakota",
+  "TN": "Tennessee",
+  "TX": "Texas",
+  "UT": "Utah",
+  "VT": "Vermont",
+  "VA": "Virginia",
+  "WA": "Washington",
+  "WV": "West Virginia",
+  "WI": "Wisconsin",
+  "WY": "Wyoming"
+ },
+ "abused_tlds": [
+  "xyz",
+  "top",
+  "shop",
+  "online",
+  "site",
+  "icu",
+  "buzz",
+  "cfd",
+  "sbs",
+  "bond",
+  "cyou",
+  "rest",
+  "quest",
+  "monster",
+  "fun",
+  "space",
+  "website",
+  "pw",
+  "tk",
+  "ml",
+  "ga",
+  "cf",
+  "gq",
+  "loan",
+  "win",
+  "vip",
+  "lol",
+  "mom",
+  "skin",
+  "hair",
+  "beauty",
+  "autos",
+  "boats",
+  "yachts",
+  "click",
+  "live",
+  "store",
+  "club",
+  "work",
+  "life",
+  "today",
+  "cc",
+  "su",
+  "help",
+  "support",
+  "claims",
+  "digital",
+  "finance",
+  "link",
+  "world",
+  "info",
+  "biz"
+ ],
+ "verified_tlds": [
+  "bank",
+  "insurance",
+  "pharmacy",
+  "gov",
+  "mil",
+  "edu"
+ ],
+ "free_mail": [
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "ymail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "aol.com",
+  "icloud.com",
+  "me.com",
+  "protonmail.com",
+  "proton.me",
+  "zoho.com",
+  "gmx.com",
+  "mail.com",
+  "yandex.com",
+  "yandex.ru",
+  "qq.com",
+  "163.com",
+  "tutanota.com"
+ ],
+ "shorteners": [
+  "bit.ly",
+  "tinyurl.com",
+  "t.co",
+  "goo.gl",
+  "is.gd",
+  "ow.ly",
+  "buff.ly",
+  "rebrand.ly",
+  "cutt.ly",
+  "rb.gy",
+  "shorturl.at",
+  "t.ly",
+  "s.id",
+  "tiny.cc",
+  "bl.ink",
+  "lnkd.in",
+  "qrco.de"
+ ],
+ "shared_hosting_suffixes": [
+  "000webhostapp.com",
+  "1drv.ms",
+  "amazonaws.com",
+  "appspot.com",
+  "azurestaticapps.net",
+  "azurewebsites.net",
+  "bitbucket.io",
+  "blogspot.com",
+  "bubbleapps.io",
+  "canva.site",
+  "carrd.co",
+  "cloudflare-ipfs.com",
+  "cloudfront.net",
+  "core.windows.net",
+  "docs.google.com",
+  "dropboxusercontent.com",
+  "dweb.link",
+  "firebaseapp.com",
+  "firebasestorage.googleapis.com",
+  "fly.dev",
+  "forms.gle",
+  "framer.ai",
+  "framer.app",
+  "framer.website",
+  "gitbook.io",
+  "github.io",
+  "gitlab.io",
+  "glide.page",
+  "glitch.me",
+  "godaddysites.com",
+  "herokuapp.com",
+  "hpage.com",
+  "ipfs.io",
+  "jimdosite.com",
+  "my.canva.site",
+  "myportfolio.com",
+  "myshopify.com",
+  "mystrikingly.com",
+  "netlify.app",
+  "ngrok-free.app",
+  "ngrok.io",
+  "notion.site",
+  "onrender.com",
+  "pages.dev",
+  "r2.dev",
+  "railway.app",
+  "repl.co",
+  "replit.app",
+  "sharepoint.com",
+  "site123.me",
+  "sites.google.com",
+  "softr.app",
+  "square.site",
+  "storage.googleapis.com",
+  "surge.sh",
+  "tilda.ws",
+  "translate.goog",
+  "trycloudflare.com",
+  "typedream.app",
+  "typeform.com",
+  "ucoz.net",
+  "vercel.app",
+  "web.app",
+  "webcindario.com",
+  "webflow.io",
+  "webnode.page",
+  "webwave.dev",
+  "weebly.com",
+  "weeblysite.com",
+  "wixsite.com",
+  "wixstudio.io",
+  "wordpress.com",
+  "workers.dev",
+  "yolasite.com"
+ ]
+}

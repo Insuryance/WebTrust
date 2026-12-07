@@ -1,0 +1,115 @@
+"""Combine check results into a probability, a band and a confidence.
+
+Rules (the same ones the published framework uses):
+  * Within a group (a layer or an industry pack) only the worst red counts, so overlapping
+    signals can't stack. Greens likewise count once per group.
+  * Total green credit is capped at -8: real credentials can be borrowed.
+  * Any gate sets a floor of 95%, two gates 98%.
+  * p = 1 / (1 + e^(-0.4 * (score - 7)))
+  * "Low risk" needs enough coverage, including the identity and money checks; otherwise the
+    verdict is "Not enough evidence".
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+from .checks.base import Result
+
+BANDS = [(0.15, "Low risk"), (0.45, "Unverified"), (0.90, "High risk"), (1.01, "Likely fake")]
+BAND_INDEX = {name: i for i, (_, name) in enumerate(BANDS)}
+GREEN_CAP = -8.0
+SLOPE, MIDPOINT = 0.4, 7.0
+
+
+@dataclass
+class Score:
+    score: float
+    probability: float
+    band: str
+    confidence: float
+    gates: List[Result]
+    reds: List[Result]          # the result that counted in each group
+    greens: List[Result]
+    absorbed: List[Result]      # triggered reds that didn't count because a worse one in the group did
+    extra: List[dict] = field(default_factory=list)   # customer-side / combination contributions
+    insufficient: bool = False
+
+    @property
+    def verdict(self) -> str:
+        return "Not enough evidence" if self.insufficient else self.band
+
+
+def band_for(p: float) -> str:
+    return next(name for bound, name in BANDS if p < bound)
+
+
+def score(results: List[Result], extra: Optional[List[dict]] = None, weights: Optional[Dict[str, float]] = None,
+          slope: float = SLOPE, midpoint: float = MIDPOINT) -> Score:
+    weights = weights or {}
+    extra = extra or []
+    gates = [r for r in results if r.is_gate]
+    by_group_red: Dict[str, List[Result]] = {}
+    by_group_green: Dict[str, List[Result]] = {}
+
+    def val(r: Result) -> float:
+        return weights.get(r.id, r.value) if r.id in weights and r.value else r.value
+
+    for r in results:
+        if not r.triggered or r.is_gate:
+            continue
+        v = val(r)
+        if v > 0:
+            by_group_red.setdefault(r.group, []).append(r)
+        elif v < 0:
+            by_group_green.setdefault(r.group, []).append(r)
+    reds, absorbed, greens = [], [], []
+    for g, rs in by_group_red.items():
+        rs.sort(key=lambda r: -val(r))
+        reds.append(rs[0])
+        absorbed.extend(rs[1:])
+    for g, rs in by_group_green.items():
+        rs.sort(key=val)
+        greens.append(rs[0])
+    red_sum = sum(val(r) for r in reds) + sum(e["points"] for e in extra if e["points"] > 0)
+    green_sum = sum(val(r) for r in greens) + sum(e["points"] for e in extra if e["points"] < 0)
+    total = red_sum + max(green_sum, GREEN_CAP)
+    extra_gates = [e for e in extra if e.get("gate")]
+    n_gates = len(gates) + len(extra_gates)
+    p = 1.0 / (1.0 + math.exp(-slope * (total - midpoint)))
+    if n_gates >= 2:
+        p = max(p, 0.98)
+    elif n_gates == 1:
+        p = max(p, 0.95)
+    applicable = [r for r in results if r.signal != "info"]
+    checked = [r for r in applicable if r.triggered is not None]
+    confidence = len(checked) / len(applicable) if applicable else 0.0
+    b = band_for(p)
+    key = {r.id: r for r in results}
+    identity_known = any(key.get(i) and key[i].triggered is not None for i in ("U-L01", "U-D01"))
+    insufficient = (n_gates == 0 and b == "Low risk" and (confidence < 0.6 or not identity_known)) or not results
+    return Score(round(total, 2), p, b, confidence, gates, sorted(reds, key=lambda r: -val(r)), sorted(greens, key=val),
+                 absorbed, extra, insufficient)
+
+
+def tick_band(results: List[Result]) -> str:
+    """A deliberately different method used by the checker: count independent red groups.
+
+    This is the "how many ticks" view from the framework (0 red groups with greens = low;
+    5-6 red groups = high; any gate = likely fake) and shares no weights with score().
+    """
+    if any(r.is_gate for r in results):
+        return "Likely fake"
+    red_groups = {r.group for r in results if r.triggered and not r.is_gate and r.value >= 2}
+    weak_groups = {r.group for r in results if r.triggered and not r.is_gate and 0 < r.value < 2} - red_groups
+    green_groups = {r.group for r in results if r.triggered and r.value <= -2}
+    n = len(red_groups) + len(weak_groups) / 2
+    n -= min(len(green_groups), 3) * 0.75
+    if n >= 7:
+        return "Likely fake"
+    if n >= 4:
+        return "High risk"
+    if n >= 1.5:
+        return "Unverified"
+    return "Low risk"

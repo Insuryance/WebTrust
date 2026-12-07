@@ -1,0 +1,72 @@
+{
+ "url": "https://riveracole.com/",
+ "now": "2026-12-07",
+ "note": "Synthetic but realistic established local business.",
+ "routes": {
+  "https://riveracole.com": {
+   "text": "<!doctype html><html lang=\"en-US\"><head><title>Rivera & Cole Plumbing | Austin, TX</title>\n<meta property=\"og:site_name\" content=\"Rivera & Cole Plumbing\"></head><body>\n<h1>Licensed plumbers serving Austin since 2009</h1>\n<p>Rivera &amp; Cole Plumbing LLC is a Texas limited liability company. Master plumber license M-40311.</p>\n<p>Founder: Daniel Rivera. Operations: Priya Cole, Co-founder.</p>\n<p>4120 Burnet Rd, Austin, TX 78756 &middot; (512) 448-7720 &middot; <a href=\"mailto:office@riveracole.com\">office@riveracole.com</a></p>\n<p>Hours: Mon-Fri 7am-6pm CT</p><a href=\"/about\">About</a> <a href=\"/privacy\">Privacy</a> <a href=\"/terms\">Terms</a>\n<a href=\"https://www.facebook.com/riveracoleplumbing\">Facebook</a> <a href=\"https://www.linkedin.com/in/daniel-rivera-plumber\">Daniel on LinkedIn</a>\n<p>&copy; 2009-2026 Rivera &amp; Cole Plumbing LLC</p></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html",
+    "strict-transport-security": "max-age=31536000",
+    "x-content-type-options": "nosniff"
+   }
+  },
+  "https://riveracole.com/about": {
+   "text": "<html><body><h1>About us</h1><p>Daniel Rivera, Founder, started the company in 2009 after twelve years with the city utility.\nWe have completed more than 9,000 jobs across Travis and Williamson counties. Our team of 14 licensed plumbers carries general liability insurance.</p></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html"
+   }
+  },
+  "https://riveracole.com/terms": {
+   "text": "<html><body><h1>Terms</h1><p>These terms are governed by the laws of the State of Texas. Rivera & Cole Plumbing LLC.</p></body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html"
+   }
+  },
+  "https://riveracole.com/privacy": {
+   "text": "<html><body>Privacy policy of Rivera & Cole Plumbing LLC.</body></html>",
+   "status": 200,
+   "headers": {
+    "content-type": "text/html"
+   }
+  },
+  "https://rdap.org/domain/riveracole.com": {
+   "text": "{\"objectClassName\": \"domain\", \"events\": [{\"eventAction\": \"registration\", \"eventDate\": \"2009-03-14T00:00:00Z\"}, {\"eventAction\": \"expiration\", \"eventDate\": \"2027-03-14T00:00:00Z\"}], \"status\": [\"active\"], \"entities\": [{\"roles\": [\"registrar\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"fn\", {}, \"text\", \"Example Registrar\"]]]}, {\"roles\": [\"registrant\"], \"vcardArray\": [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"org\", {}, \"text\", \"Registrant Org\"]]]}]}",
+   "status": 200,
+   "headers": {
+    "content-type": "application/rdap+json"
+   }
+  }
+ },
+ "dns": {
+  "riveracole.com MX": [
+   "10 aspmx.l.google.com."
+  ],
+  "riveracole.com TXT": [
+   "v=spf1 include:_spf.google.com ~all"
+  ],
+  "_dmarc.riveracole.com TXT": [
+   "v=DMARC1; p=quarantine"
+  ],
+  "riveracole.com CAA": [],
+  "riveracole.com DS": [],
+  "riveracole.com NS": [
+   "ns1.example."
+  ]
+ },
+ "tls": {
+  "riveracole.com": {
+   "subject_o": null,
+   "issuer": "Let's Encrypt",
+   "not_before": "2026-10-01",
+   "not_after": "2026-12-30",
+   "san": [
+    "riveracole.com",
+    "www.riveracole.com"
+   ]
+  }
+ }
+}
