@@ -1095,6 +1095,96 @@
     "flhsmv.gov",
     "txdmv.gov"
    ]
+  },
+  {
+   "name": "Trezor",
+   "names": [
+    "Trezor",
+    "Trezor Suite"
+   ],
+   "tokens": [
+    "trezor"
+   ],
+   "domains": [
+    "trezor.io"
+   ]
+  },
+  {
+   "name": "Xaman",
+   "names": [
+    "Xaman",
+    "Xaman Wallet",
+    "XUMM"
+   ],
+   "tokens": [
+    "xaman",
+    "xumm"
+   ],
+   "domains": [
+    "xaman.app",
+    "xumm.app"
+   ]
+  },
+  {
+   "name": "Phantom Wallet",
+   "names": [
+    "Phantom Wallet"
+   ],
+   "tokens": [
+    "phantomwallet"
+   ],
+   "domains": [
+    "phantom.com",
+    "phantom.app"
+   ]
+  },
+  {
+   "name": "Solflare",
+   "names": [
+    "Solflare"
+   ],
+   "tokens": [
+    "solflare"
+   ],
+   "domains": [
+    "solflare.com"
+   ]
+  },
+  {
+   "name": "Raydium",
+   "names": [
+    "Raydium"
+   ],
+   "tokens": [
+    "raydium"
+   ],
+   "domains": [
+    "raydium.io"
+   ]
+  },
+  {
+   "name": "PancakeSwap",
+   "names": [
+    "PancakeSwap"
+   ],
+   "tokens": [
+    "pancakeswap"
+   ],
+   "domains": [
+    "pancakeswap.finance"
+   ]
+  },
+  {
+   "name": "pump.fun",
+   "names": [
+    "pump.fun"
+   ],
+   "tokens": [
+    "pumpfun"
+   ],
+   "domains": [
+    "pump.fun"
+   ]
   }
  ]
 }

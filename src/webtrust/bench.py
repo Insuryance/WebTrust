@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import random
 import sys
 import time
@@ -126,7 +127,7 @@ def summarise(rows: List[dict], out: Path) -> dict:
     for r in ok:
         hist["fake" if r["label"] else "real"][min(9, int(r["probability"] * 10))] += 1
     result = {
-        "date": date.today().isoformat(), "rules_version": rules_version(), "n_total": len(rows), "n_scanned": len(ok),
+        "date": date.today().isoformat(), "rules_version": rules_version(), "split": os.environ.get("WEBTRUST_SPLIT", ""), "n_total": len(rows), "n_scanned": len(ok),
         "n_unreachable": len(rows) - len(ok), "n_fake": len(fakes), "n_real": len(reals),
         "metrics": m, "maker_only": maker, "flag_at_unverified": loose, "learned_cv": learned_cv(ok), "maker_checker": mc,
         "by_source": by_source, "top_checks": tops[:25], "false_positives": errors_fp[:25], "false_negatives": errors_fn[:25],
@@ -149,6 +150,11 @@ def markdown(r: dict) -> str:
         f"{r['n_fake']} confirmed fakes and {r['n_real']} genuine sites ({r['n_unreachable']} more went offline before they could be scanned). "
         "A site counts as flagged when its published band is High risk or Likely fake.",
         "",
+    ]
+    if r.get("split") == "holdout":
+        lines += ["These sites come from the **holdout** half of every source. The calibrated points in "
+                  "[`data/weights.json`](src/webtrust/data/weights.json) were fitted on the other half, so no site here was used to tune the rules.", ""]
+    lines += [
         "| | Accuracy | Precision | Recall (fakes caught) | False-positive rate | ROC AUC |",
         "|---|---:|---:|---:|---:|---:|",
         f"| **Maker-checker (shipped rules)** | **{pct(m['accuracy'])}** | {pct(m['precision'])} | {pct(m['recall'])} | {pct(m['fpr'])} | {m['auc']:.3f} |",

@@ -20,6 +20,7 @@ from ..domains import Host, data_file
 from ..extract import Facts
 
 GATE = "gate"
+WALLET_JS = re.compile(r"eth_requestAccounts|wallet_requestPermissions|web3modal|walletconnect", re.I)
 Points = Union[float, str]
 
 
@@ -91,6 +92,16 @@ class Ctx:
             return (self.now - date.fromisoformat(c[:10])).days
         except ValueError:
             return None
+
+    def young(self) -> bool:
+        """Registered under a year ago (False when the date is unknown)."""
+        a = self.age_days()
+        return a is not None and a < 365
+
+    def takes_secrets(self) -> bool:
+        """The page collects a password, card, SSN, seed phrase or one-time code, or asks for a crypto wallet."""
+        from .impersonation import crp
+        return bool(crp(self)) or bool(WALLET_JS.search(self.f.all_js))
 
     def page_cite(self) -> List[str]:
         return [f"page:{u}" for u in list(self.cap.pages)[:1]]

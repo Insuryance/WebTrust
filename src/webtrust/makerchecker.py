@@ -154,7 +154,10 @@ def assess(url: str, client=None, now: Optional[date] = None, answers: Optional[
                 cloak = f"desktop and phone visitors see different pages ({sim:.0%} text overlap; crawler overlap {max(third_sim, third_sim_chk):.0%})"
                 # Phone and desktop layouts legitimately differ. It is cloaking proper when the search
                 # crawler is shown something that neither person saw.
-                cloak_gate = tf.reachable and third_sim < 0.2 and third_sim_chk < 0.2
+                # And it is the phishing kind when what people see is risky: anti-bot pages that just
+                # block crawlers (big portals do this) stay a +3.
+                risky = any(r.is_gate or (r.id == "U-I02" and r.triggered) for r in maker.results + chk.results)
+                cloak_gate = tf.reachable and third_sim < 0.2 and third_sim_chk < 0.2 and risky
     elif maker.facts.reachable != chk.facts.reachable:
         notes.append("the site answered one capture but not the other")
 

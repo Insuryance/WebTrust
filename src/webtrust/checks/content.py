@@ -290,7 +290,14 @@ def auto_download(c: Ctx):
     refresh = re.findall(r"url=\s*['\"]?" + exe, c.f.meta.get("refresh", ""), re.I)
     top = re.findall(r"^\s*(?:window\.|document\.|top\.)?location(?:\.href)?\s*=\s*['\"]" + exe, c.f.inline_js, re.I | re.M)
     if refresh or top:
-        return hit(GATE, f"starts downloading {(refresh or top)[0][-40:]}")
+        target = (refresh or top)[0]
+        th = urlparse(target).hostname if target.startswith("http") else None
+        foreign = th and parse_host(th).registrable != c.host.registrable
+        # A software vendor starting its own installer is normal; an installer pushed from elsewhere,
+        # or by a young or free-hosted site, is the drive-by pattern.
+        if foreign or c.young() or c.host.shared_platform:
+            return hit(GATE, f"starts downloading {target[-50:]}")
+        return hit(2, f"starts downloading its own installer {target[-40:]}")
     # Download buttons in a site's bundled code are common; on their own they are a weak sign.
     bundled = re.findall(r"location(?:\.href)?\s*=\s*['\"]" + exe, c.f.all_js, re.I)
     if bundled and not any(parse_host(urlparse(t).hostname or "").site == c.host.site for t in bundled if t.startswith("http")):

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -29,12 +30,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from urllib.parse import urlparse  # noqa: E402
 
 from webtrust.checks.base import catalog, describes_platform  # noqa: E402
-from webtrust.domains import parse_host  # noqa: E402
+from webtrust.checks.domain import TRUST_WORDS  # noqa: E402
+from webtrust.domains import brand_owning, brand_tokens_in, machine_made, parse_host, site_name  # noqa: E402
 from webtrust.scoring import GREEN_CAP, MIDPOINT, SLOPE  # noqa: E402
 
 MIN_SUPPORT = 6
 PENALTY = 0.001   # chosen by 5-fold cross-validation on the 2026-12-07 calibration run
 FLAG_AT = 0.45
+BALANCE = 0.25   # chosen by cross-validation: ~79% recall at ~8% false positives on the calibration half
 
 
 def key(cid, pts):
@@ -44,10 +47,59 @@ def key(cid, pts):
 def load(path):
     rows = [json.loads(line) for line in open(path)]
     rows = [r for r in rows if r.get("reachable") and "triggered" in r and "error" not in r]
-    for r in rows:   # apply the current platform rule to runs logged before it existed
-        if parse_host(urlparse(r["url"]).hostname or "").shared_platform:
-            r["triggered"] = {k: v for k, v in r["triggered"].items() if k in catalog() and not describes_platform(k)}
+    for r in rows:   # apply the current free-platform rules, so runs logged before them can be pooled
+        h = parse_host(urlparse(r["url"]).hostname or "")
+        if h.shared_platform:
+            t = {k: v for k, v in r["triggered"].items() if k in catalog() and not describes_platform(k)}
+            name = site_name(h)
+            acts = any(k in t for k in ("U-I01", "U-I02", "U-B18")) or any(w in name for w in TRUST_WORDS) or brand_tokens_in(name)
+            t["U-D10"] = 3 if acts else 2 if machine_made(name) else 1
+            r["triggered"] = t
+        regate(r, h)
     return rows
+
+
+def pool(paths):
+    """Rows from several runs, one per site: the latest scan wins."""
+    rows = [r for path in paths for r in load(path)]
+    seen, out = set(), []
+    for r in reversed(rows):
+        site = parse_host(urlparse(r["url"]).hostname or "").site
+        if site not in seen:
+            seen.add(site)
+            out.append(r)
+    return out[::-1]
+
+
+def regate(r, h):
+    """Apply the context rules added after the 2026-12-07 runs to gates logged before them."""
+    t, ev = r["triggered"], r.get("evidence", {})
+    young = t.get("U-D01") in (2, 1)
+    secrets = "U-I02" in t or "U-B18" in t
+    def demote(cid, pts):
+        if t.get(cid) == "gate":
+            t[cid] = pts
+            r["gates"] = [g for g in r["gates"] if g != cid]
+    if t.get("U-L04") == "gate":
+        targets = re.findall(r"→ ([\w.-]+)", ev.get("U-L04", ""))
+        name = site_name(h)
+        copied = any(brand_owning(parse_host(x).registrable) or (len(site_name(parse_host(x))) >= 4 and site_name(parse_host(x)) in name)
+                     for x in targets)
+        if not (copied or young or secrets):
+            demote("U-L04", 3)
+    if t.get("BANK-02") == "gate" and not (young or secrets or h.shared_platform):
+        demote("BANK-02", 3)
+    if t.get("INV-05") == "gate" and not re.search(r"guaranteed (?:daily|weekly|monthly|fixed)|%|risk[- ]free|zero[- ]risk|no[- ]risk|double your",
+                                                     ev.get("INV-05", ""), re.I):
+        demote("INV-05", 3)
+    if t.get("U-B11") == "gate":
+        m = re.search(r"https?://([\w.-]+)|://([\w.-]+)", ev.get("U-B11", ""))
+        host = (m.group(1) or m.group(2)) if m else None
+        foreign = host and parse_host(host).registrable != h.registrable
+        if not (foreign or young or h.shared_platform):
+            demote("U-B11", 2)
+    if t.get("U-T07") == "gate" and not (secrets or any(g != "U-T07" for g in r["gates"])):
+        demote("U-T07", 3)
 
 
 def prob(row, w, groups):
@@ -70,8 +122,13 @@ def prob(row, w, groups):
 
 
 def loss(rows, w, base, groups):
+    """Log-loss with the classes partly rebalanced (BALANCE=0: every site equal; 1: both classes equal)."""
     eps = 1e-6
-    ll = -sum(math.log(max(eps, prob(r, w, groups))) if r["label"] else math.log(max(eps, 1 - prob(r, w, groups))) for r in rows) / len(rows)
+    pos = sum(r["label"] for r in rows) or 1
+    neg = (len(rows) - pos) or 1
+    wf = (neg / pos) ** BALANCE
+    ll = -sum(wf * math.log(max(eps, prob(r, w, groups))) if r["label"] else math.log(max(eps, 1 - prob(r, w, groups)))
+              for r in rows) / (wf * pos + neg)
     return ll + PENALTY * sum((w[k] - base[k]) ** 2 for k in w)
 
 
@@ -112,10 +169,10 @@ def fit(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("results")
+    ap.add_argument("results", nargs="+", help="one or more results.jsonl files from calibration runs")
     ap.add_argument("--out", default="src/webtrust/data/weights.json")
     a = ap.parse_args()
-    rows = load(a.results)
+    rows = pool(a.results)
     if not rows:
         sys.exit("no rows with a 'triggered' log; re-run the benchmark with the current code")
     w, base, groups, support = fit(rows)

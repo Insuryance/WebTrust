@@ -67,10 +67,15 @@ def sec_approved(c: Ctx):
 
 @check("INV-05")
 def guaranteed_returns(c: Ctx):
-    return phrase(c, rx(r"\bguaranteed\s+(?:daily|weekly|monthly|fixed)?\s*(?:returns?|profits?|income|roi)\b",
-                        r"\b\d{1,3}(?:\.\d+)?\s?%\s+(?:daily|per day|weekly|per week)\s+(?:returns?|profits?|roi|interest)\b",
-                        r"\b(?:risk[- ]free|zero[- ]risk|no[- ]risk)\s+(?:investment|returns?|profits?|trading)\b",
-                        r"\bdouble your (?:money|bitcoin|crypto|investment)\b"), GATE, "investing", "crypto")
+    # Fixed periodic returns are the scam's signature; "guaranteed ROI" alone is common marketing talk.
+    strong = phrase(c, rx(r"\bguaranteed\s+(?:daily|weekly|monthly|fixed)\s+(?:returns?|profits?|income|roi)\b",
+                          r"\b\d{1,3}(?:\.\d+)?\s?%\s+(?:daily|per day|weekly|per week)\s+(?:returns?|profits?|roi|interest)\b",
+                          r"\b(?:risk[- ]free|zero[- ]risk|no[- ]risk)\s+(?:investment|returns?|profits?|trading)\b",
+                          r"\bdouble your (?:money|bitcoin|crypto|investment)\b"), GATE, "investing", "crypto")
+    if strong is None or strong.triggered:
+        return strong
+    weak = phrase(c, rx(r"\bguaranteed\s+(?:returns?|profits?|income)\b"), 3, "investing", "crypto")
+    return weak
 
 
 @check("INV-06")
@@ -163,7 +168,8 @@ def fdic_no_partner(c: Ctx):
         return None
     if re.search(r"\bMember FDIC\b|\bBank,? N\.A\.|banking services (?:are )?provided by|issued by [A-Z][A-Za-z ]+ Bank|in partnership with [A-Z][A-Za-z ]+ Bank|pass-through", c.text):
         return clear()
-    return hit(GATE, "claims FDIC insurance but names no bank and isn't marked Member FDIC")
+    why = "claims FDIC insurance but names no bank and isn't marked Member FDIC"
+    return hit(GATE if (c.young() or c.takes_secrets() or c.host.shared_platform) else 3, why)
 
 
 @check("BANK-04")

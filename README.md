@@ -38,7 +38,22 @@ Maker-checker: 82.9% agreed, 15.6% one band apart, 1.6% sent to human review; ac
 ![Score distribution](benchmarks/results/scores.svg)
 <!-- BENCH:END -->
 
-How it's measured: every run builds a fresh set of **live** websites. Fakes are confirmed phishing and scam sites from OpenPhish, Phishing.Database and ScamSniffer. Genuine sites are drawn from the Tranco list across three popularity bands, so they aren't just famous brands. Only sites that are online at scan time count. Each site goes through the full maker-checker scan in strict mode, which uses no outside data. The script is [`benchmarks/build_dataset.py`](benchmarks/build_dataset.py), and every verdict is saved in [`benchmarks/results/results.jsonl`](benchmarks/results/). The "weights learned" row shows what the same checks reach once their weights are tuned on labelled data; it is cross-validated, so it isn't graded on the sites it learned from.
+How it's measured: every run builds a fresh set of **live** websites. Fakes are confirmed phishing and scam pages from OpenPhish, Phishing.Database and ScamSniffer. Genuine sites come from the Tranco list across three popularity bands, plus popular personal and project sites on GitHub Pages, so a free host isn't mistaken for a red flag. Only sites that are online at scan time count, and each one goes through the full maker-checker scan in strict mode. The scripts are [`benchmarks/build_dataset.py`](benchmarks/build_dataset.py) and [`webtrust bench`](src/webtrust/bench.py), and every verdict is saved in [`benchmarks/results/results.jsonl`](benchmarks/results/).
+
+**Calibration and holdout are kept apart.** Every source is split in two by a hash of the site name. The points each check carries were refitted on the calibration half ([`benchmarks/calibrate.py`](benchmarks/calibrate.py) → [`data/weights.json`](src/webtrust/data/weights.json)), within fixed limits: a red flag can be turned down but never made green, and every move is pulled back toward its published value. The numbers above come from the holdout half, which tuning never sees. The "weights learned" row is a cross-validated logistic model on the same checks, shown as a ceiling for what the checks could do with unconstrained weights.
+
+One caveat about the labels: Tranco ranks sites by traffic, not honesty. Its lower bands include some new gambling, adware and link-farm domains that WebTrust flags, and they count as false positives here.
+
+### What the first live run changed
+
+The first run (2026-12-07, archived in [`benchmarks/runs/2026-12-07-baseline`](benchmarks/runs/2026-12-07-baseline/)) scored **65.7% accuracy with a 34.8% false-positive rate**. That was not good enough, and the logs showed why:
+
+| Problem found | Fix |
+|---|---|
+| Domain age never fired, because the rdap.org redirector rate-limited every lookup | RDAP registries are found through IANA's bootstrap file and queried directly, with back-off |
+| 47 genuine sites hit a gate. The causes: `p.scr` / `t.exe` in minified code read as installers, "bbb" inside image hashes read as a BBB seal, reCAPTCHA read as a phishing kit, "example.com" in code samples read as template leftovers | Word-bounded seal detection; only kit, target and drainer IOK rules are gates; installers need a real redirect; context rules for canonical tags, FDIC claims, return promises and cloaking |
+| Free-platform pages were judged by the platform's DNS and registration | Those checks no longer run on `*.github.io`, `*.pages.dev` and similar. The page is judged by what it does: collect logins, ask for a wallet, or pose as a brand |
+| Absence flags (no US address, non-US language) punished real foreign sites | Refitted to zero on the calibration half |
 
 ## Quick start
 
@@ -137,7 +152,8 @@ The live scanner refuses private and internal addresses (SSRF protection) and ra
 - **It estimates; it doesn't prove.** A brand-new honest business can score high, and a careful scammer on an aged domain can score low. "High risk" means the site could not be verified as a real business.
 - **Don't publish a score as an accusation.** Use it to decide what to verify and whether to pay.
 - **51 of the 217 checks still need a person or a public registry**: Secretary of State filings, FINRA BrokerCheck, NMLS, FDIC BankFind, Street View. The web app lists them under each verdict as "Couldn't check".
-- **The default weights are a starting point.** The benchmark's learned-weights row shows how much tuning on your own labelled data could add.
+- **The page is read as delivered, without running its scripts.** Kits that build the whole page in JavaScript show almost nothing to a static fetch, and that is where most of the remaining misses are.
+- **Calibrated on a few hundred sites.** Refit with `python benchmarks/calibrate.py <your results.jsonl>` on labelled sites from your own traffic.
 
 ## Contributing
 

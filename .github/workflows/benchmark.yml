@@ -44,6 +44,7 @@ jobs:
     timeout-minutes: 120
     env:
       OUT: ${{ inputs.out || 'benchmarks/results' }}
+      WEBTRUST_SPLIT: ${{ inputs.dataset == '' && (inputs.split || 'holdout') || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse
 
-from ..domains import same_owner_name, site_name, parse_host, tables
+from ..domains import brand_owning, parse_host, same_owner_name, site_name, tables
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
 TEMPLATE = rx(r"\[(?:company|business|website|your)[ _]?(?:name|company|website)\]", r"\byour company (?:llc|inc|name)\b",
@@ -66,10 +66,19 @@ def tags_point_elsewhere(c: Ctx):
         # The same name elsewhere (brand.co.uk -> brand.com, me.github.io -> me.io) is the owner's own site.
         if h and parse_host(h).site != c.host.site and not h.endswith(("google.com", "facebook.com")) \
                 and not same_owner_name(site_name(parse_host(h)), site_name(c.host)):
-            found.append(f"{k} → {h}")
-    if found:
-        return hit(GATE, "; ".join(found))
-    return clear()
+            found.append((k, h))
+    if not found:
+        return clear()
+    text = "; ".join(f"{k} → {h}" for k, h in found)
+    # A cloned page keeps the original's tags. So do sister brands, parent companies and site templates,
+    # so this is proof only when it points at a watched brand, the name copies the target, the page takes
+    # secrets, or the domain is under a year old.
+    name = site_name(c.host)
+    copied = any(brand_owning(parse_host(h).registrable) or (len(site_name(parse_host(h))) >= 4 and site_name(parse_host(h)) in name)
+                 for _, h in found)
+    if copied or c.takes_secrets() or c.young():
+        return hit(GATE, text)
+    return hit(3, text)
 
 
 @check("U-L05")
