@@ -1,25 +1,25 @@
-Live run on **2026-12-07** (rules `2.0.0+1c7f896e`): **459 websites** that were online at scan time, 210 confirmed fakes and 249 genuine sites (3 more went offline before they could be scanned). A site counts as flagged when its published band is High risk or Likely fake.
+Live run on **2026-12-07** (rules `2.0.0+1c7f896e`): **428 websites** that were online at scan time, 184 confirmed fakes and 244 genuine sites (15 more went offline before they could be scanned). A site counts as flagged when its published band is High risk or Likely fake.
 
 These sites come from the **holdout** half of every source. The calibrated points in [`data/weights.json`](src/webtrust/data/weights.json) were fitted on the other half, so no site here was used to tune the rules.
 
 | | Accuracy | Precision | Recall (fakes caught) | False-positive rate | ROC AUC |
 |---|---:|---:|---:|---:|---:|
-| **Maker-checker (shipped rules)** | **80.0%** | 81.4% | 72.9% | 14.1% | 0.874 |
-| Maker pass only | 81.5% | 86.5% | 70.5% | 9.2% | |
-| Weights learned on this run (5-fold CV) | 86.1% | 85.8% | 83.3% | 11.6% | 0.918 |
+| **Maker-checker (shipped rules)** | **82.2%** | 92.9% | 63.6% | 3.7% | 0.912 |
+| Maker pass only | 82.5% | 93.6% | 63.6% | 3.3% | |
+| Weights learned on this run (5-fold CV) | 85.3% | 82.4% | 83.7% | 13.5% | 0.937 |
 
-Confusion matrix (shipped rules): 153 fakes flagged, 57 fakes missed, 35 genuine sites wrongly flagged, 214 genuine sites passed.
+Confusion matrix (shipped rules): 117 fakes flagged, 67 fakes missed, 9 genuine sites wrongly flagged, 235 genuine sites passed.
 
-Maker-checker: 51.9% agreed, 45.5% one band apart, 2.6% sent to human review; accuracy on the automatically decided sites was 79.4%. 2 gates failed to reproduce and were downgraded; 6 sites showed different content to different visitors.
+Maker-checker: 79.9% agreed, 19.2% one band apart, 0.9% sent to human review; accuracy on the automatically decided sites was 82.1%. 3 gates failed to reproduce and were downgraded; 3 sites showed different content to different visitors.
 
 | Source | Label | Sites | Flagged |
 |---|---|---:|---:|
-| github pages | genuine | 39 | 20.5% |
-| openphish | fake | 69 | 76.8% |
-| phishing.database | fake | 17 | 23.5% |
-| scamsniffer | fake | 124 | 77.4% |
-| tranco 1,001-50,000 | genuine | 75 | 12.0% |
-| tranco 1-1,000 | genuine | 36 | 11.1% |
-| tranco 50,001-500,000 | genuine | 99 | 14.1% |
+| github pages | genuine | 30 | 3.3% |
+| openphish | fake | 68 | 70.6% |
+| phishing.database | fake | 5 | 20.0% |
+| scamsniffer | fake | 111 | 61.3% |
+| tranco 1,001-50,000 | genuine | 85 | 2.4% |
+| tranco 1-1,000 | genuine | 34 | 2.9% |
+| tranco 50,001-500,000 | genuine | 95 | 5.3% |
 
 ![Score distribution](benchmarks/results/scores.svg)
