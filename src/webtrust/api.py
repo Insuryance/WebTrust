@@ -99,8 +99,14 @@ def api_questions():
 
 @lru_cache(maxsize=1)
 def _catalog():
+    from .scoring import calibrated_points
     impl = set(base.REGISTRY) | {"U-T07"}
-    return [dict(r, implemented=r["id"] in impl) for r in base.catalog().values()]
+    cal = calibrated_points()
+    out = []
+    for r in base.catalog().values():
+        moved = {k.split("@", 1)[1]: v for k, v in cal.items() if k.split("@", 1)[0] == r["id"]}
+        out.append(dict(r, implemented=r["id"] in impl, calibrated=moved))
+    return out
 
 
 @app.get("/api/catalog")
@@ -110,9 +116,15 @@ def api_catalog():
 
 @app.get("/api/benchmark")
 def api_benchmark():
-    for p in (Path.cwd() / "benchmarks" / "results" / "latest.json", Path(__file__).parents[2] / "benchmarks" / "results" / "latest.json"):
+    for root in (Path.cwd() / "benchmarks", Path(__file__).parents[2] / "benchmarks"):
+        p = root / "results" / "latest.json"
         if p.exists():
-            return JSONResponse(json.loads(p.read_text()))
+            d = json.loads(p.read_text())
+            base_run = root / "runs" / "2026-12-07-baseline" / "latest.json"
+            if base_run.exists():   # the first live run, before the gates were fixed and the points calibrated
+                b = json.loads(base_run.read_text())
+                d["baseline"] = {"date": b["date"], "n_scanned": b["n_scanned"], "metrics": b["metrics"]}
+            return JSONResponse(d)
     return JSONResponse({"available": False})
 
 

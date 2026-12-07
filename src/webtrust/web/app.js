@@ -179,8 +179,14 @@ function drawCatalog() {
     const rs = rows.filter(r => r.group === g);
     return `<section class="group"><h2>${esc(g)}<small>${rs.filter(r => r.implemented).length} of ${rs.length} automated</small></h2>
       ${rs.map(r => `<div class="crow"><div class="id"><i class="${r.implemented ? '' : 'no'}" title="${r.implemented ? 'Automated' : 'Manual or planned'}">${r.implemented ? '●' : '○'}</i> ${esc(r.id)}</div>
-        <div><b>${esc(r.check)}</b></div><div class="how">${esc(r.how)}</div><div class="p">${esc(r.points)}</div></div>`).join('')}</section>`;
+        <div><b>${esc(r.check)}</b></div><div class="how">${esc(r.how)}</div><div class="p">${esc(r.points)}${calNote(r)}</div></div>`).join('')}</section>`;
   }).join('') || '<p>No checks match. Clear the search to see them all.</p>';
+}
+function calNote(r) {
+  const m = Object.entries(r.calibrated || {});
+  if (!m.length) return '';
+  const sign = v => (v > 0 ? '+' : '') + v;
+  return `<span class="cal">counted as ${m.map(([from, to]) => `${esc(sign(+from))} → ${esc(sign(to))}`).join(', ')} after calibration</span>`;
 }
 $('#catq').addEventListener('input', () => CAT && drawCatalog());
 $('#catauto').addEventListener('change', () => CAT && drawCatalog());
@@ -194,7 +200,7 @@ async function loadBench() {
   }
   const m = b.metrics, mc = b.maker_checker, pct = x => (x * 100).toFixed(1) + '%';
   $('#bench').innerHTML = `
-    <p class="lede">${b.n_scanned} live websites scanned on ${esc(b.date)}: ${b.n_fake} known fakes and ${b.n_real} genuine sites. A site counts as flagged at High risk or above.</p>
+    <p class="lede">${b.n_scanned} live websites scanned on ${esc(b.date)}: ${b.n_fake} known fakes and ${b.n_real} genuine sites. A site counts as flagged at High risk or above.${b.split === 'holdout' ? ' None of these sites were used to tune the rules: they come from the holdout half of every source.' : ''}</p>
     <div class="figs">
       <div><b>${pct(m.accuracy)}</b><span>accuracy</span></div>
       <div><b>${pct(m.precision)}</b><span>of flagged sites were fake</span></div>
@@ -205,6 +211,9 @@ async function loadBench() {
       <div class="cm"><div class="h"></div><div class="h">Flagged</div><div class="h">Not flagged</div>
         <div class="h">Fake</div><div class="ok"><span class="n">${m.tp}</span></div><div class="bad"><span class="n">${m.fn}</span></div>
         <div class="h">Genuine</div><div class="bad"><span class="n">${m.fp}</span></div><div class="ok"><span class="n">${m.tn}</span></div></div></div>
+    ${b.baseline ? `<div class="panel"><h2>Against the first live run</h2><div class="scroll"><table class="tbl"><thead><tr><th>Run</th><th class="n">Sites</th><th class="n">Accuracy</th><th class="n">Fakes caught</th><th class="n">Genuine wrongly flagged</th></tr></thead><tbody>
+      <tr><td>${esc(b.baseline.date)}, first rules</td><td class="n">${b.baseline.n_scanned}</td><td class="n">${pct(b.baseline.metrics.accuracy)}</td><td class="n">${pct(b.baseline.metrics.recall)}</td><td class="n">${pct(b.baseline.metrics.fpr)}</td></tr>
+      <tr><td>${esc(b.date)}, current rules</td><td class="n">${b.n_scanned}</td><td class="n">${pct(m.accuracy)}</td><td class="n">${pct(m.recall)}</td><td class="n">${pct(m.fpr)}</td></tr></tbody></table></div></div>` : ''}
     <div class="panel"><h2>Maker-checker</h2>
       <p>${pct(mc.agreed)} of verdicts agreed automatically, ${pct(mc.riskier)} were one band apart and ${pct(mc.under_review)} went to review. On the sites decided automatically, accuracy was ${pct(mc.auto_accuracy)}.</p></div>
     <div class="panel"><h2>By source</h2><div class="scroll"><table class="tbl"><thead><tr><th>Source</th><th class="n">Sites</th><th class="n">Flagged</th></tr></thead><tbody>

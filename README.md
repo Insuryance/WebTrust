@@ -48,6 +48,16 @@ How it's measured: every run builds a fresh set of **live** websites. Fakes are 
 
 One caveat about the labels: Tranco ranks sites by traffic, not honesty. Its lower bands include some new gambling, adware and link-farm domains that WebTrust flags, and they count as false positives here.
 
+### Every run so far
+
+| Run | Sites | Accuracy | Fakes caught | Genuine sites wrongly flagged | Notes |
+|---|---:|---:|---:|---:|---|
+| [Baseline](benchmarks/runs/2026-12-07-baseline/latest.md) | 449 | 65.7% | 66.3% | 34.8% | First rules, hand-set points |
+| [Holdout 1](benchmarks/runs/2026-12-07-holdout-1/latest.md) | 459 | 80.0% | 72.9% | 14.1% | Gates fixed, points calibrated. The maker alone scored 81.5% with 9.2% false alarms; the checker still counted uncalibrated points, disagreed on half the sites and pushed them riskier |
+| Holdout 2 (table above) | | | | | The checker reads calibrated strengths; its thresholds were chosen on the calibration half. New sampling seed |
+
+The calibration runs are archived too ([1](benchmarks/runs/2026-12-07-calibration/latest.md), [2](benchmarks/runs/2026-12-07-calibration-2/latest.md)). No rule or weight was tuned on a holdout run.
+
 ### What the first live run changed
 
 The first run (2026-12-07, archived in [`benchmarks/runs/2026-12-07-baseline`](benchmarks/runs/2026-12-07-baseline/)) scored **65.7% accuracy with a 34.8% false-positive rate**. That was not good enough, and the logs showed why:

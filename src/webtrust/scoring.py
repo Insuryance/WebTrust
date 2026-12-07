@@ -118,20 +118,32 @@ def score(results: List[Result], extra: Optional[List[dict]] = None, weights: Op
 def tick_band(results: List[Result]) -> str:
     """A deliberately different method used by the checker: count independent red groups.
 
-    This is the "how many ticks" view from the framework (0 red groups with greens = low;
-    5-6 red groups = high; any gate = likely fake) and shares no weights with score().
+    This is the "how many ticks" view from the framework (no red groups = low; many = high; any
+    gate = likely fake). It never adds points up, so it can't share score()'s blind spots, but it
+    reads each check's calibrated strength to decide what counts as a red, a weak red or a green.
+    Thresholds were chosen on the calibration half (highest maker-checker agreement, 2026-12-07);
+    the first holdout run showed that counting the uncalibrated catalog points made the two
+    methods disagree on half of all sites and pushed false alarms from 9% to 14%.
     """
     if any(r.is_gate for r in results):
         return "Likely fake"
-    red_groups = {r.group for r in results if r.triggered and not r.is_gate and r.value >= 2}
-    weak_groups = {r.group for r in results if r.triggered and not r.is_gate and 0 < r.value < 2} - red_groups
-    green_groups = {r.group for r in results if r.triggered and r.value <= -2}
-    n = len(red_groups) + len(weak_groups) / 2
-    n -= min(len(green_groups), 3) * 0.75
+    red, weak, green = set(), set(), set()
+    for r in results:
+        if not r.triggered or r.is_gate:
+            continue
+        v = points_of(r)
+        if v >= 2:
+            red.add(r.group)
+        elif v > 0:
+            weak.add(r.group)
+        elif v <= -2:
+            green.add(r.group)
+    weak -= red
+    n = len(red) + len(weak) / 2 - min(len(green), 3) * 0.75
     if n >= 7:
         return "Likely fake"
-    if n >= 4:
+    if n >= 4.5:
         return "High risk"
-    if n >= 1.5:
+    if n >= 2:
         return "Unverified"
     return "Low risk"
