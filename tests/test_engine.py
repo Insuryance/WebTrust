@@ -68,3 +68,54 @@ def test_gate_floor():
 def test_tick_band_is_independent():
     assert tick_band([_r("x", "G", "gate", signal="gate")]) == "Likely fake"
     assert tick_band([_r("a", f"G{i}", 3) for i in range(5)]) == "High risk"
+
+
+# ---- regressions from the first live benchmark (genuine sites that tripped gates)
+
+def _page(html, url="https://shop.example-store.com/"):
+    from datetime import date
+    from webtrust.net import ReplayClient
+    from webtrust.scanner import scan
+    client = ReplayClient({url: {"profiles": {"desktop": {"status": 200, "text": html}}}})
+    return {r.id: r for r in scan(url, client, date(2026, 12, 7), "desktop").results}
+
+
+def test_minified_property_names_are_not_downloads():
+    res = _page("<html><body><p>Shop</p><script>p.hashFragment=f.hash,p.scr=1;t.fetch=t.exe;location.href=u</script></body></html>")
+    assert not res["U-B11"].is_gate
+
+
+def test_meta_refresh_to_installer_is_a_gate():
+    res = _page('<html><head><meta http-equiv="refresh" content="0;url=https://cdn.x.top/update.exe"></head><body>Update</body></html>')
+    assert res["U-B11"].is_gate
+
+
+def test_seal_words_need_word_boundaries():
+    from webtrust.extract import SEAL_RX
+    assert SEAL_RX.search("bbb accredited business")
+    assert SEAL_RX.search("norton_secured_badge")
+    assert not SEAL_RX.search("a8bbb3f2 hero")
+    assert not SEAL_RX.search("trusted by teams")
+    assert not SEAL_RX.search("trustpilot stars")
+
+
+def test_gift_card_shop_is_not_a_payment_demand():
+    res = _page("<html><body><p>Buy gift cards here. Pay with the gift card and save.</p></body></html>")
+    assert not res["U-B06"].is_gate
+    res = _page("<html><body><p>To release your package, pay the customs fee using Apple gift cards and send us the card codes.</p></body></html>")
+    assert res["U-B06"].is_gate
+
+
+def test_brand_on_its_own_country_domain():
+    from webtrust.domains import brand_sibling
+    assert brand_sibling("costco.co.jp")
+    assert not brand_sibling("costco-jp.com")
+    assert not brand_sibling("costco.top")
+
+
+def test_iok_technique_rules_are_not_gates():
+    from webtrust import iok
+    by_title = {r.title: r for r in iok.rules()}
+    assert not iok.is_fingerprint(by_title["reCAPTCHA"])
+    assert not iok.is_fingerprint(by_title["HTTrack Website Copier"])
+    assert sum(iok.is_fingerprint(r) for r in iok.rules()) > 200

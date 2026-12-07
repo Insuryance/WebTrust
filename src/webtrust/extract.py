@@ -21,8 +21,12 @@ PROCESSORS = {"js.stripe.com": "Stripe", "checkout.stripe.com": "Stripe", "paypa
               "checkout.shopify.com": "Shopify", "cdn.shopify.com": "Shopify", "squareup.com": "Square", "web.squarecdn.com": "Square",
               "braintreegateway.com": "Braintree", "adyen.com": "Adyen", "authorize.net": "Authorize.net", "klarna.com": "Klarna",
               "affirm.com": "Affirm", "plaid.com": "Plaid"}
-SEALS = ("bbb", "better business", "norton", "mcafee", "trustedsite", "trustwave", "verisign", "geotrust", "truste",
-         "secure checkout", "ssl secure", "verified secure", "trustpilot", "sitelock", "comodo", "digicert")
+# Phrases that name a verification seal (word-bounded, so "bbb" inside a hash or "truste" inside
+# "trusted" don't count). Review widgets such as Trustpilot are not seals.
+SEALS = ("bbb accredited", "bbb rating", "better business bureau", "norton secured", "norton safe", "mcafee secure",
+         "trustedsite", "trustwave", "verisign secured", "geotrust", "truste certified", "trustarc", "sitelock",
+         "comodo secure", "digicert secured", "ssl secure", "verified secure", "secure checkout badge")
+SEAL_RX = re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(x).replace(r"\ ", r"[\s_-]*") for x in SEALS) + r")(?![a-z0-9])")
 SEAL_ISSUERS = ("bbb.org", "norton.com", "trustedsite.com", "mcafeesecure.com", "trustwave.com", "truste.com",
                 "trustarc.com", "trustpilot.com", "sitelock.com", "digicert.com", "sectigo.com", "geotrust.com", "seal.godaddy.com")
 LEGAL_ENTITY = re.compile(r"((?:(?:[A-Z][A-Za-z0-9'’-]*|&|and|of)\s){0,5}[A-Z][A-Za-z0-9'’-]*,?\s(?:Inc|LLC|L\.L\.C|Corp|Corporation|Ltd|LP|LLP|PLLC|PC|Co)\.?)(?=[\s,.;)]|$)")
@@ -216,11 +220,13 @@ def extract(cap: Capture) -> Facts:
         f.sitemap_dates = sorted(re.findall(r"<lastmod>\s*(\d{4}-\d{2}-\d{2})", cap.sitemap))
     f.processors = sorted({name for key, name in PROCESSORS.items() if key in (cap.home_html + f.all_js + " ".join(f.iframes))})
     for im in f.images:
-        lab = (im["alt"] + " " + im["src"]).lower()
-        hit = next((s for s in SEALS if s in lab), None)
-        if hit:
+        if im["src"].startswith("data:"):
+            continue
+        lab = (im["alt"] + " " + im["src"].rsplit("/", 1)[-1].rsplit(".", 1)[0]).lower()
+        m = SEAL_RX.search(lab)
+        if m:
             linked = im.get("linked") or ""
-            f.seals.append({"label": hit, "linked_to": (urlparse(linked).hostname or "") if linked else ""})
+            f.seals.append({"label": m.group(1), "linked_to": (urlparse(linked).hostname or "") if linked else ""})
     f.crypto_addresses = sorted(set(CRYPTO_ADDR.findall(f.text)))[:5]
     f.routing_numbers = sorted(set(ROUTING.findall(f.text)))
     f.eins = sorted(set(EIN.findall(f.text)))

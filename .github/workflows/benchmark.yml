@@ -25,6 +25,9 @@ on:
       out:
         description: "Results folder"
         default: "benchmarks/results"
+      split:
+        description: "holdout, calibration or all (holdout and calibration are disjoint halves of every source)"
+        default: "holdout"
       readme:
         description: "Refresh the accuracy block in README.md (true/false)"
         default: "true"
@@ -48,6 +51,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - name: Choose the labelled set of live sites
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$OUT"
           if [ -n "${{ inputs.dataset }}" ]; then
@@ -56,7 +61,7 @@ jobs:
             SEED="${{ inputs.seed }}"
             EXCL="${{ inputs.exclude }}"
             python benchmarks/build_dataset.py --fake ${{ inputs.fake || '250' }} --real ${{ inputs.real || '250' }} \
-              ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out benchmarks/dataset.csv
+              --split ${{ inputs.split || 'holdout' }} ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out benchmarks/dataset.csv
           fi
       - name: Scan every site with maker and checker
         run: webtrust bench benchmarks/dataset.csv --out "$OUT" --workers 24 ${{ inputs.readme == 'false' && '--no-readme' || '' }}

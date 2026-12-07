@@ -13,7 +13,7 @@ from typing import List, Optional
 from urllib.parse import urlparse
 
 from .. import iok
-from ..domains import brand_owning, brand_tokens_in, brands, data_file, lookalike_of, parse_host
+from ..domains import brand_owning, brand_sibling, brand_tokens_in, brands, data_file, lookalike_of, parse_host
 from .base import GATE, Ctx, check, clear, hit, unknown
 
 
@@ -64,7 +64,8 @@ def brand_intent(c: Ctx) -> Optional[tuple]:
 def _allowed(c: Ctx) -> bool:
     if c.host.shared_platform:  # anyone can publish on a shared host, even one owned by a brand
         return c.host.site in c.allowlist
-    return bool(brand_owning(c.host.registrable)) or c.host.registrable in c.allowlist or c.host.site in c.allowlist
+    return bool(brand_owning(c.host.registrable) or brand_sibling(c.host.registrable)) or c.host.registrable in c.allowlist \
+        or c.host.site in c.allowlist
 
 
 @check("U-I01")
@@ -141,10 +142,16 @@ def iok_rules(c: Ctx):
     home_url = next(iter(c.cap.pages))
     fields = iok.page_fields(c.cap.home_html, home_url, c.cap.scripts, c.cap.headers, hostname=c.host.host)
     matched = iok.match(fields)
+    # Kit fingerprints and named campaigns are proof; technique rules (a captcha, a site-copier
+    # comment, a website builder) also appear on ordinary sites, so they only add weight.
+    kits = [r for r in matched if iok.is_fingerprint(r)]
+    if kits:
+        r = kits[0]
+        return hit(GATE, f"matches IOK rule \"{r.title}\"" + (f" and {len(kits) - 1} more" if len(kits) > 1 else ""),
+                   [f"page:{home_url}", f"iok:{r.id}"])
     if matched:
         r = matched[0]
-        return hit(GATE, f"matches IOK rule \"{r.title}\"" + (f" and {len(matched) - 1} more" if len(matched) > 1 else ""),
-                   [f"page:{home_url}", f"iok:{r.id}"])
+        return hit(1, f"uses a technique IOK tracks: \"{r.title}\"", [f"page:{home_url}", f"iok:{r.id}"])
     return clear(f"{len(iok.rules())} IOK rules checked")
 
 

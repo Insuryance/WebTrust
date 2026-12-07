@@ -11,8 +11,10 @@ Rules (the same ones the published framework uses):
 """
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Dict, List, Optional
 
 from .checks.base import Result
@@ -41,20 +43,40 @@ class Score:
         return "Not enough evidence" if self.insufficient else self.band
 
 
+@lru_cache(maxsize=1)
+def calibrated_points() -> Dict[str, float]:
+    """Points refit on a benchmark run (benchmarks/calibrate.py), keyed "ID@published-points"."""
+    from .domains import data_file
+    try:
+        return {k: float(v) for k, v in json.loads(data_file("weights.json").read_text())["points"].items()}
+    except (FileNotFoundError, KeyError, ValueError):
+        return {}
+
+
+def points_of(r: Result, weights: Optional[Dict[str, float]] = None) -> float:
+    """The points a triggered check carries: an explicit override, else the calibrated table, else the catalog."""
+    if not r.triggered or r.is_gate or not r.value:
+        return r.value
+    table = calibrated_points() if weights is None else weights
+    for k in (f"{r.id}@{r.points}", r.id):
+        if k in table:
+            return table[k]
+    return r.value
+
+
 def band_for(p: float) -> str:
     return next(name for bound, name in BANDS if p < bound)
 
 
 def score(results: List[Result], extra: Optional[List[dict]] = None, weights: Optional[Dict[str, float]] = None,
           slope: float = SLOPE, midpoint: float = MIDPOINT) -> Score:
-    weights = weights or {}
     extra = extra or []
     gates = [r for r in results if r.is_gate]
     by_group_red: Dict[str, List[Result]] = {}
     by_group_green: Dict[str, List[Result]] = {}
 
     def val(r: Result) -> float:
-        return weights.get(r.id, r.value) if r.id in weights and r.value else r.value
+        return points_of(r, weights)
 
     for r in results:
         if not r.triggered or r.is_gate:

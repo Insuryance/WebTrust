@@ -31,6 +31,14 @@ class Rule:
     references: List[str]
 
 
+FINGERPRINT_TAGS = ("kit", "target", "crypto_drainer", "exfiltration", "malware", "threat_actor", "cryptocurrency")
+
+
+def is_fingerprint(rule: "Rule") -> bool:
+    """True for rules that identify a specific kit, target, drainer or exfiltration channel."""
+    return any(t.split(".")[0] in FINGERPRINT_TAGS for t in rule.tags)
+
+
 @lru_cache(maxsize=1)
 def rules() -> List[Rule]:
     out = []

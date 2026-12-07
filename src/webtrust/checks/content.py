@@ -84,9 +84,15 @@ def fake_seals(c: Ctx):
     if not c.f.seals:
         return None
     bad = [s for s in c.f.seals if not any(s["linked_to"].endswith(i) for i in SEAL_ISSUERS)]
-    if bad:
-        return hit(GATE, f"\"{bad[0]['label']}\" seal is a plain image" + (f" linking to {bad[0]['linked_to']}" if bad[0]["linked_to"] else ""))
-    return clear()
+    if not bad:
+        return clear()
+    b = bad[0]
+    # A seal that links to a third site posing as the issuer is fabricated. A plain seal image is
+    # common on real sites too (badges copied from an accreditation e-mail), so it only adds weight.
+    to = b["linked_to"]
+    if to and parse_host(to).site != c.host.site and any(k in to for k in ("bbb", "norton", "mcafee", "trust", "verif", "seal", "secure")):
+        return hit(GATE, f"\"{b['label']}\" seal links to {to}, which is not the issuer")
+    return hit(1, f"\"{b['label']}\" seal is a plain image" + (f" linking to {to}" if to else ""))
 
 
 @check("U-C10")
@@ -153,7 +159,7 @@ def celebrity(c: Ctx):
 
 @check("U-C18")
 def gov_claims(c: Ctx):
-    h = claims(c.text, GOV, 2)
+    h = [x for x in claims(c.text, GOV, 2) if not re.search(r"\b(?:not|no|believing|disclaimer|affiliated|neither)\b", x, re.I)]
     gov_link = any(urlparse(u).hostname and urlparse(u).hostname.endswith(".gov") for u in c.f.links_external)
     if h and not gov_link and not c.host.registrable.endswith(".gov"):
         return hit(GATE, quote(h))
@@ -209,8 +215,11 @@ def processor(c: Ctx):
 
 @check("U-B06")
 def irreversible_payment(c: Ctx):
-    gift = claims(c.text, rx(r"\b(?:pay|payment|purchase|buy)\b.{0,40}\b(?:gift ?cards?|itunes cards?|google play cards?|steam cards?|apple gift)",
-                              r"\bgift ?cards? (?:as|for) payment\b"), 1)
+    # Being told to pay a fee, fine or bill in gift cards, or to send the card codes: not a shop that sells them.
+    gift = claims(c.text, rx(r"\b(?:fee|fine|bill|tax|taxes|bail|balance|penalty|deposit|invoice)\b.{0,60}\b(?:in|with|using|via|by)\s+(?:\w+\s+){0,2}gift ?cards?\b",
+                              r"\b(?:itunes|google play|steam|apple|amazon|target|walmart|ebay)\s+(?:gift )?cards?\b.{0,80}\b(?:send|share|text|email|provide|read)\b.{0,30}\b(?:codes?|numbers?|pins?|photos?|pictures?)\b",
+                              r"\b(?:send|share|text|email)\s+(?:us\s+)?(?:the\s+)?(?:gift ?card)\s+(?:codes?|numbers?|pins?)\b",
+                              r"\bgift ?cards? (?:as|for) (?:payment|the fee|the fine)\b"), 1)
     if gift:
         return hit(GATE, quote(gift))
     if c.f.crypto_addresses and re.search(r"\b(?:send|deposit|pay|transfer)\b", c.low):
@@ -264,16 +273,28 @@ def browser_locker(c: Ctx):
                             ("alarm audio", r"new Audio\([^)]*\)[^;]{0,60}\.(?:loop|play)"),
                             ("repeated alerts", r"(?:while\s*\(\s*true|setInterval)[^}]{0,120}alert\("))
              if re.search(p, js, re.I)]
-    if len(signs) >= 2:
+    # Video players and editors legitimately go full screen and warn before leaving; a locker also
+    # sounds an alarm or loops alerts. Only page-owned script counts for the gate.
+    loud = {"alarm audio", "repeated alerts"} & set(signs)
+    if len(signs) >= 2 and loud and re.search(r"requestFullscreen|alert\(|new Audio", c.f.inline_js):
         return hit(GATE, ", ".join(signs))
+    if len(signs) >= 2:
+        return hit(1, ", ".join(signs))
     return clear()
 
 
 @check("U-B11")
 def auto_download(c: Ctx):
-    targets = re.findall(r"(?:location(?:\.href)?\s*=|url=)\s*['\"]?([^'\" >]+\.(?:exe|msi|apk|dmg|mobileconfig|scr|bat|vbs))", c.f.all_js + c.f.meta.get("refresh", ""), re.I)
-    if targets:
-        return hit(GATE, f"starts downloading {targets[0][-40:]}")
+    exe = r"([^'\" >;]+\.(?:exe|msi|apk|dmg|mobileconfig|scr|bat|vbs))(?:[?#'\" ;]|$)"
+    # A meta refresh, or a page-level script line that sends the visitor straight to an installer.
+    refresh = re.findall(r"url=\s*['\"]?" + exe, c.f.meta.get("refresh", ""), re.I)
+    top = re.findall(r"^\s*(?:window\.|document\.|top\.)?location(?:\.href)?\s*=\s*['\"]" + exe, c.f.inline_js, re.I | re.M)
+    if refresh or top:
+        return hit(GATE, f"starts downloading {(refresh or top)[0][-40:]}")
+    # Download buttons in a site's bundled code are common; on their own they are a weak sign.
+    bundled = re.findall(r"location(?:\.href)?\s*=\s*['\"]" + exe, c.f.all_js, re.I)
+    if bundled and not any(parse_host(urlparse(t).hostname or "").site == c.host.site for t in bundled if t.startswith("http")):
+        return hit(1, f"script can redirect to {bundled[0][-40:]}")
     return clear()
 
 

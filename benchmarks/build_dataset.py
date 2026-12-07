@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import random
@@ -79,6 +80,33 @@ def tranco():
     return [(int(rank), dom) for rank, dom in rows]
 
 
+def github_pages(limit=200):
+    """Popular personal and project sites on github.io: genuine pages on a free platform.
+
+    Without these, every genuine site in the set is a registered domain, and "hosted on a free
+    platform" would look far more damning than it is in real life.
+    """
+    import os
+    hdr = dict(UA, Accept="application/vnd.github+json")
+    if os.environ.get("GITHUB_TOKEN"):
+        hdr["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    out = []
+    for page in range(1, 4):
+        try:
+            r = requests.get("https://api.github.com/search/repositories", headers=hdr, timeout=30,
+                             params={"q": "github.io in:name stars:>150", "sort": "stars", "per_page": 100, "page": page})
+            items = r.json().get("items", [])
+        except Exception:
+            break
+        for it in items:
+            owner = it["owner"]["login"].lower()
+            if it["name"].lower() == f"{owner}.github.io":
+                out.append(f"https://{owner}.github.io/")
+        if len(out) >= limit or not items:
+            break
+    return out
+
+
 def alive(url):
     try:
         r = requests.get(url, headers=UA, timeout=10, allow_redirects=True, stream=True)
@@ -114,6 +142,8 @@ def main():
     ap.add_argument("--real", type=int, default=250)
     ap.add_argument("--seed", type=int, default=int(date.today().strftime("%Y%m%d")))
     ap.add_argument("--out", default="benchmarks/dataset.csv")
+    ap.add_argument("--split", choices=["all", "calibration", "holdout"], default="all",
+                    help="calibration and holdout draw from disjoint halves of every source (by a hash of the site)")
     ap.add_argument("--exclude", nargs="*", default=[], help="earlier dataset CSVs whose sites must not be reused (held-out runs)")
     a = ap.parse_args()
     used = set()
@@ -143,15 +173,28 @@ def main():
         fake += lst[: a.fake * 3]
 
     tr = tranco()
-    bands = [(1, 1_000, 0.2), (1_001, 50_000, 0.4), (50_001, 500_000, 0.4)]
+    bands = [(1, 1_000, 0.18), (1_001, 50_000, 0.37), (50_001, 500_000, 0.37)]
     real = []
     for lo, hi, share in bands:
         pool = [d for r, d in tr if lo <= r <= hi]
         rng.shuffle(pool)
         real += [(f"https://{d}/", f"tranco {lo:,}-{hi:,}") for d in pool[: int(a.real * share * 4)]]
+    pages = github_pages()
+    rng.shuffle(pages)
+    real += [(u, "github pages") for u in pages[: int(a.real * 0.08 * 4)]]
+
+    def half(site):
+        if a.split == "all":
+            return True
+        return (hashlib.sha256(site.encode()).digest()[0] % 2 == 0) == (a.split == "calibration")
 
     def fresh(cands):
-        return [c for c in cands if parse_host(urlparse(c[0]).hostname or "").site not in used]
+        out = []
+        for c in cands:
+            site = parse_host(urlparse(c[0]).hostname or "").site
+            if site not in used and half(site):
+                out.append(c)
+        return out
 
     rows = pick_live(fresh(fake), a.fake, a.seed, 1) + pick_live(fresh(real), a.real, a.seed + 1, 0)
     with open(a.out, "w", newline="") as f:

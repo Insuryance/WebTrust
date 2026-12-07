@@ -88,6 +88,21 @@ def brand_owning(domain: str) -> Optional[dict]:
     return None
 
 
+def brand_sibling(registrable: str) -> Optional[dict]:
+    """A brand's own name on a country-code domain (costco.co.jp, amazon.de): its regional site, not a look-alike.
+
+    Only the exact second-level name counts, and never on a TLD that scammers favour.
+    """
+    parts = registrable.lower().split(".")
+    if len(parts) < 2 or len(parts[-1]) != 2 or "." + parts[-1] in tables()["abused_tlds"] or parts[-1] in tables()["abused_tlds"]:
+        return None
+    label = parts[0]
+    for b in brands():
+        if any(real.split(".")[0] == label and len(label) >= 4 for real in b["domains"]):
+            return b
+    return None
+
+
 def _tokens(label: str) -> List[str]:
     return [t for t in re.split(r"[-_.\d]+", label.lower()) if t]
 

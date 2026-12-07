@@ -5,7 +5,7 @@ import re
 from datetime import date
 from urllib.parse import urlparse
 
-from ..domains import brand_owning, brand_tokens_in, decode_idna, lookalike_of, parse_host, scripts_in, tables
+from ..domains import brand_owning, brand_sibling, brand_tokens_in, decode_idna, lookalike_of, parse_host, scripts_in, tables
 from ..extract import similarity
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
@@ -97,6 +97,8 @@ def punycode(c: Ctx):
 def brand_in_domain(c: Ctx):
     if (brand_owning(c.host.registrable) and not c.host.shared_platform) or c.host.registrable in c.allowlist:
         return clear()
+    if not c.host.shared_platform and brand_sibling(c.host.registrable):
+        return clear(f"{c.host.registrable} is {brand_sibling(c.host.registrable)['name']}'s name on a country domain")
     b = brand_tokens_in(c.host.host if not c.host.shared_platform else c.host.host.replace(c.host.shared_platform, ""))
     if b:
         return hit(GATE, f"'{b[0]['name']}' appears in {c.host.host}, which is not one of its domains")

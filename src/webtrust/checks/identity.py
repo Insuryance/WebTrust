@@ -8,7 +8,7 @@ from ..domains import parse_host, tables
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
 TEMPLATE = rx(r"\[(?:company|business|website|your)[ _]?(?:name|company|website)\]", r"\byour company (?:llc|inc|name)\b",
-              r"\b(?:company|business) name here\b", r"\binsert (?:company|business) name\b", r"\bexample\.com\b",
+              r"\b(?:company|business) name here\b", r"\binsert (?:company|business) name\b",
               r"\blorem ipsum\b(?=.*privacy)")
 FOREIGN_LAW = re.compile(r"hong kong|cyprus|seychelles|vanuatu|saint vincent|st\.? vincent|belize|marshall islands|"
                          r"british virgin|cayman|malta|estonia|united kingdom|england|singapore|china|india|nigeria|philippines|"
@@ -63,7 +63,8 @@ def tags_point_elsewhere(c: Ctx):
     for k in ("canonical", "og:url"):
         v = c.f.meta.get(k, "")
         h = urlparse(v).hostname if v.startswith("http") else None
-        if h and parse_host(h).site != c.host.site and not h.endswith(("google.com", "facebook.com")):
+        if h and parse_host(h).site != c.host.site and not h.endswith(("google.com", "facebook.com")) \
+                and parse_host(h).label != c.host.label:   # same name on another TLD (brand.co.uk -> brand.com) is the brand's own
             found.append(f"{k} → {h}")
     if found:
         return hit(GATE, "; ".join(found))

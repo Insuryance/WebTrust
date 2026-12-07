@@ -29,7 +29,7 @@ from .customer import contributions
 from .domains import data_file
 from .extract import similarity
 from .scanner import ScanResult, scan
-from .scoring import BAND_INDEX, BANDS, Score, score, tick_band
+from .scoring import BAND_INDEX, BANDS, Score, points_of, score, tick_band
 
 
 def rules_version() -> str:
@@ -62,7 +62,11 @@ class Verdict:
 
     def to_dict(self, evidence: bool = True) -> dict:
         def res(r: Result):
-            return r.to_dict()
+            d = r.to_dict()
+            counted = points_of(r)
+            if not r.is_gate and r.triggered and counted != r.value:
+                d["published_points"], d["points"] = r.points, counted   # the calibrated value is what was counted
+            return d
         m, c = self.maker, self.checker
         d = {
             "url": self.url, "site": m.site, "probability": round(self.probability, 4), "risk_score": min(99, max(1, round(self.probability * 100))),
@@ -146,8 +150,11 @@ def assess(url: str, client=None, now: Optional[date] = None, answers: Optional[
                 cloak = f"desktop visitors land on {maker.site}, phone visitors on {chk.site}, search crawlers on {third_site}"
                 cloak_gate = third_site != maker.site or third_site != chk.site
             else:
-                cloak = f"desktop and phone visitors see different pages ({sim:.0%} text overlap; crawler overlap {third_sim:.0%})"
-                cloak_gate = third_sim < 0.2
+                third_sim_chk = similarity(chk.facts.home_text, tf.home_text) if tf.reachable else 0.0
+                cloak = f"desktop and phone visitors see different pages ({sim:.0%} text overlap; crawler overlap {max(third_sim, third_sim_chk):.0%})"
+                # Phone and desktop layouts legitimately differ. It is cloaking proper when the search
+                # crawler is shown something that neither person saw.
+                cloak_gate = tf.reachable and third_sim < 0.2 and third_sim_chk < 0.2
     elif maker.facts.reachable != chk.facts.reachable:
         notes.append("the site answered one capture but not the other")
 

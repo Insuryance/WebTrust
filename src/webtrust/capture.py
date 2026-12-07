@@ -232,8 +232,9 @@ def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4,
 
     if protocols and not blocked:
         reg = host.registrable
-        r = safe("rdap", client.get, f"https://rdap.org/domain/{reg}", profile, "application/rdap+json, application/json", 400_000)
-        cap.rdap = parse_rdap(r.text) if r is not None and r.status == 200 else None
+        from .rdap import fetch as rdap_fetch
+        raw = safe("rdap", rdap_fetch, reg, client, profile)
+        cap.rdap = parse_rdap(raw) if raw else None
         for key, name, rtype in (("mx", reg, "MX"), ("txt", reg, "TXT"), ("dmarc", f"_dmarc.{reg}", "TXT"),
                                  ("caa", reg, "CAA"), ("ds", reg, "DS"), ("ns", reg, "NS"),
                                  ("wildcard", f"wt-{secrets.token_hex(4)}.{reg}", "A")):
