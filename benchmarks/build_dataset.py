@@ -51,16 +51,23 @@ def openphish():
         return []
 
 
-def phishing_database():
-    try:
-        t = get("https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE-NOW.txt").text
-        return [l.strip() for l in t.splitlines() if l.startswith("http")]
-    except Exception as exc:
-        print("phishing.database unavailable:", exc, file=sys.stderr)
-        return []
+def phishing_database(sample=6000):
+    """Phishing.Database: the ACTIVE-NOW list when it is populated, otherwise a sample of ACTIVE."""
+    base = "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/"
+    for name in ("phishing-links-ACTIVE-NOW.txt", "phishing-links-NEW-today.txt", "phishing-links-ACTIVE.txt"):
+        try:
+            t = get(base + name, timeout=180).text
+        except Exception as exc:
+            print(f"phishing.database {name} unavailable:", exc, file=sys.stderr)
+            continue
+        urls = [l.strip() for l in t.splitlines() if l.startswith("http")]
+        if len(urls) >= 200:
+            random.Random(len(urls)).shuffle(urls)
+            return urls[:sample]
+    return []
 
 
-def scamsniffer(days=10):
+def scamsniffer(days=30):
     out = []
     for d in range(days):
         day = (date.today() - timedelta(days=d)).isoformat()
