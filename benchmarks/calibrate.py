@@ -26,11 +26,14 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from webtrust.checks.base import catalog  # noqa: E402
+from urllib.parse import urlparse  # noqa: E402
+
+from webtrust.checks.base import catalog, describes_platform  # noqa: E402
+from webtrust.domains import parse_host  # noqa: E402
 from webtrust.scoring import GREEN_CAP, MIDPOINT, SLOPE  # noqa: E402
 
 MIN_SUPPORT = 6
-PENALTY = 0.004
+PENALTY = 0.001   # chosen by 5-fold cross-validation on the 2026-12-07 calibration run
 FLAG_AT = 0.45
 
 
@@ -40,14 +43,20 @@ def key(cid, pts):
 
 def load(path):
     rows = [json.loads(line) for line in open(path)]
-    return [r for r in rows if r.get("reachable") and "triggered" in r and "error" not in r]
+    rows = [r for r in rows if r.get("reachable") and "triggered" in r and "error" not in r]
+    for r in rows:   # apply the current platform rule to runs logged before it existed
+        if parse_host(urlparse(r["url"]).hostname or "").shared_platform:
+            r["triggered"] = {k: v for k, v in r["triggered"].items() if k in catalog() and not describes_platform(k)}
+    return rows
 
 
 def prob(row, w, groups):
     reds, greens = {}, {}
     for cid, pts in row["triggered"].items():
         if pts == "gate":
-            continue
+            if cid not in row.get("unconfirmed", []):
+                continue
+            pts = 3          # a gate the checker couldn't reproduce counts as a +3 contradiction
         v = w.get(key(cid, pts), float(pts))
         g = groups.get(cid, cid)
         if v > 0:

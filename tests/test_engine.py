@@ -119,3 +119,23 @@ def test_iok_technique_rules_are_not_gates():
     assert not iok.is_fingerprint(by_title["reCAPTCHA"])
     assert not iok.is_fingerprint(by_title["HTTrack Website Copier"])
     assert sum(iok.is_fingerprint(r) for r in iok.rules()) > 200
+
+
+def test_free_platform_names():
+    from webtrust.domains import machine_made, parse_host, same_owner_name, site_name
+    assert site_name(parse_host("csinva.github.io")) == "csinva"
+    assert site_name(parse_host("acme.com")) == "acme"
+    assert same_owner_name("fullstackopen-2019", "fullstackopen")
+    assert not same_owner_name("solpumpp", "pump")
+    assert machine_made("sorav-lenon-biz-helur-qevor-nd12kt12")
+    assert machine_made("alanachampagne614336gw2bt4xa")
+    assert not machine_made("karpathy")
+
+
+def test_free_platform_page_is_judged_by_what_it_does():
+    docs = _page("<html><head><title>Learning Rust</title></head><body><h1>Learning Rust</h1><p>Notes</p></body></html>",
+                 url="https://learning-rust.github.io/")
+    login = _page('<html><head><title>PayPal: Log in</title></head><body><form action="/x"><input name="email">'
+                  '<input type="password" name="pw"></form></body></html>', url="https://paypa1-help.github.io/")
+    assert docs["U-D10"].points == 1
+    assert login["U-D10"].points == 3

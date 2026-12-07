@@ -88,6 +88,27 @@ def brand_owning(domain: str) -> Optional[dict]:
     return None
 
 
+def site_name(h: "Host") -> str:
+    """The name the owner chose: 'acme' for acme.com, 'csinva' for csinva.github.io."""
+    if h.shared_platform:
+        return h.site[: -len(h.shared_platform)].rstrip(".").split(".")[-1] if h.site != h.shared_platform else ""
+    return h.label
+
+
+def same_owner_name(a: str, b: str) -> bool:
+    """acme / acme, or a dated or numbered variant of it (fullstackopen-2019 / fullstackopen)."""
+    if not a or not b:
+        return False
+    a, b = a.lower(), b.lower()
+    return a == b or a.startswith(b + "-") or b.startswith(a + "-")
+
+
+def machine_made(name: str) -> bool:
+    """Subdomain names that look generated rather than chosen: long hyphen chains, digit runs, mixed noise."""
+    return bool(name) and (name.count("-") >= 3 or bool(re.search(r"\d{4,}", name)) or len(name) >= 28
+                           or len(re.findall(r"[a-z]\d|\d[a-z]", name)) >= 3)
+
+
 def brand_sibling(registrable: str) -> Optional[dict]:
     """A brand's own name on a country-code domain (costco.co.jp, amazon.de): its regional site, not a look-alike.
 

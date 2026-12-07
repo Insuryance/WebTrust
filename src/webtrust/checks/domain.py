@@ -5,7 +5,7 @@ import re
 from datetime import date
 from urllib.parse import urlparse
 
-from ..domains import brand_owning, brand_sibling, brand_tokens_in, decode_idna, lookalike_of, parse_host, scripts_in, tables
+from ..domains import brand_owning, brand_sibling, brand_tokens_in, machine_made, site_name, decode_idna, lookalike_of, parse_host, scripts_in, tables
 from ..extract import similarity
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
@@ -107,7 +107,7 @@ def brand_in_domain(c: Ctx):
 
 @check("U-D09")
 def keyword_stuffed(c: Ctx):
-    label = c.host.label
+    label = site_name(c.host) or c.host.label
     words = [w for w in TRUST_WORDS if w in label]
     if len(label) >= 25 or label.count("-") >= 2 or len(words) >= 2:
         return hit(2 if words else 1, f"{label}: {len(label)} characters, trust words: {', '.join(words) or 'none'}")
@@ -117,7 +117,27 @@ def keyword_stuffed(c: Ctx):
 @check("U-D10")
 def shared_platform(c: Ctx):
     sp = c.host.shared_platform
-    return hit(2, f"site lives on {sp}") if sp else clear()
+    if not sp:
+        return clear()
+    # Plenty of real projects live on free platforms. What matters is what the page does there.
+    from .impersonation import brand_intent, crp
+    name = site_name(c.host)
+    why = []
+    if crp(c):
+        why.append("collects " + ", ".join(crp(c)))
+    if re.search(r"eth_requestAccounts|wallet_requestPermissions|web3modal|walletconnect", c.f.all_js, re.I):
+        why.append("asks to connect a crypto wallet")
+    bi = brand_intent(c)
+    if bi:
+        why.append(f"presents itself as {bi[0]['name']}")
+    words = [w for w in TRUST_WORDS if w in name]
+    if words or brand_tokens_in(name):
+        why.append(f"its name '{name}' uses " + ", ".join(words or [brand_tokens_in(name)[0]["name"]]))
+    if why:
+        return hit(3, f"free {sp} page that " + "; ".join(why))
+    if machine_made(name):
+        return hit(2, f"generated-looking name on {sp}: {name}")
+    return hit(1, f"site lives on {sp}")
 
 
 @check("U-D11")

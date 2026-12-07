@@ -131,7 +131,7 @@ def claims(text: str, patterns: List[re.Pattern], limit: int = 3) -> List[str]:
     for pat in patterns:
         for m in pat.finditer(text):
             before = re.split(r"[.!?\n]", text[max(0, m.start() - 90):m.start()])[-1]
-            if NEG.search(before[-50:]):
+            if NEG.search(before[-90:]):
                 continue
             after = text[m.end():m.end() + 140]
             end = re.search(r"[.!?\n]", after)
@@ -153,10 +153,21 @@ def quote(hits: List[str]) -> str:
     return " | ".join(f'"{h}"' for h in hits[:3])
 
 
+PLATFORM_TLS = {"U-T03", "U-T04", "U-T05", "U-T11"}
+
+
+def describes_platform(cid: str) -> bool:
+    """Checks that, on a free-platform subdomain (x.github.io), would describe the platform, not the page:
+    its registration, its DNS and its certificate."""
+    return catalog()[cid]["method"] in ("RDAP", "DNS") or cid in PLATFORM_TLS
+
+
 def run_checks(ctx: Ctx, needs: Set[str]) -> List[Result]:
     out = []
     for cid, d in REGISTRY.items():
         if d.needs not in needs:
+            continue
+        if ctx.host.shared_platform and describes_platform(cid):
             continue
         try:
             r = d.fn(ctx)

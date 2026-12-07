@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse
 
-from ..domains import parse_host, tables
+from ..domains import same_owner_name, site_name, parse_host, tables
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
 TEMPLATE = rx(r"\[(?:company|business|website|your)[ _]?(?:name|company|website)\]", r"\byour company (?:llc|inc|name)\b",
@@ -63,8 +63,9 @@ def tags_point_elsewhere(c: Ctx):
     for k in ("canonical", "og:url"):
         v = c.f.meta.get(k, "")
         h = urlparse(v).hostname if v.startswith("http") else None
+        # The same name elsewhere (brand.co.uk -> brand.com, me.github.io -> me.io) is the owner's own site.
         if h and parse_host(h).site != c.host.site and not h.endswith(("google.com", "facebook.com")) \
-                and parse_host(h).label != c.host.label:   # same name on another TLD (brand.co.uk -> brand.com) is the brand's own
+                and not same_owner_name(site_name(parse_host(h)), site_name(c.host)):
             found.append(f"{k} → {h}")
     if found:
         return hit(GATE, "; ".join(found))
