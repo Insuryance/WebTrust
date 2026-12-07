@@ -114,7 +114,14 @@ def main():
     ap.add_argument("--real", type=int, default=250)
     ap.add_argument("--seed", type=int, default=int(date.today().strftime("%Y%m%d")))
     ap.add_argument("--out", default="benchmarks/dataset.csv")
+    ap.add_argument("--exclude", nargs="*", default=[], help="earlier dataset CSVs whose sites must not be reused (held-out runs)")
     a = ap.parse_args()
+    used = set()
+    for path in a.exclude:
+        with open(path, newline="") as f:
+            used |= {parse_host(urlparse(r["url"]).hostname or "").site for r in csv.DictReader(f)}
+    if used:
+        print(f"excluding {len(used)} sites already used for calibration", file=sys.stderr)
 
     feeds = {"openphish": openphish(), "phishing.database": phishing_database(), "scamsniffer": scamsniffer()}
     print({k: len(v) for k, v in feeds.items()}, file=sys.stderr)
@@ -143,7 +150,10 @@ def main():
         rng.shuffle(pool)
         real += [(f"https://{d}/", f"tranco {lo:,}-{hi:,}") for d in pool[: int(a.real * share * 4)]]
 
-    rows = pick_live(fake, a.fake, a.seed, 1) + pick_live(real, a.real, a.seed + 1, 0)
+    def fresh(cands):
+        return [c for c in cands if parse_host(urlparse(c[0]).hostname or "").site not in used]
+
+    rows = pick_live(fresh(fake), a.fake, a.seed, 1) + pick_live(fresh(real), a.real, a.seed + 1, 0)
     with open(a.out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["url", "label", "source"])

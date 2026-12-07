@@ -36,6 +36,10 @@ def _one(row: dict, checker: bool, max_pages: int) -> dict:
         "fired": sorted(r.id for r in v.final.gates + v.final.reds + v.final.greens + v.final.absorbed),
         "gates": [r.id for r in v.final.gates], "unconfirmed": v.unconfirmed_gates, "cloaking": bool(v.cloaking),
         "verticals": sorted(m.verticals), "seconds": round(time.time() - t, 1),
+        # every triggered maker check with its points, so weights can be refit offline without re-scanning
+        "triggered": {r.id: r.points for r in m.results if r.triggered},
+        "checker_gates": sorted(r.id for r in (v.checker.results if v.checker else []) if r.is_gate),
+        "evidence": {r.id: r.evidence[:160] for r in m.results if r.is_gate},
     }
 
 
@@ -201,7 +205,8 @@ def update_readme(md: str, readme: Path = Path("README.md")) -> None:
         readme.write_text(s)
 
 
-def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, checker: bool = True, max_pages: int = 3) -> int:
+def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, checker: bool = True, max_pages: int = 3,
+        readme: bool = True) -> int:
     rows = []
     with open(csv_path, newline="") as f:
         for r in csv.DictReader(f):
@@ -220,7 +225,8 @@ def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, check
             if i % 25 == 0:
                 print(f"{i}/{len(rows)} scanned", file=sys.stderr)
     result = summarise(done, out)
-    update_readme(markdown(result))
+    if readme:
+        update_readme(markdown(result))
     m = result["metrics"]
     print(f"accuracy {pct(m['accuracy'])}  precision {pct(m['precision'])}  recall {pct(m['recall'])}  fpr {pct(m['fpr'])}  on {result['n_scanned']} sites")
     return 0

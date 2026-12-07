@@ -70,7 +70,8 @@ def cmd_catalog(a) -> int:
 
 def cmd_bench(a) -> int:
     from .bench import run
-    return run(a.csv, a.out, workers=a.workers, limit=a.limit, checker=not a.no_checker, max_pages=a.max_pages)
+    return run(a.csv, a.out, workers=a.workers, limit=a.limit, checker=not a.no_checker, max_pages=a.max_pages,
+               readme=not a.no_readme)
 
 
 def cmd_serve(a) -> int:
@@ -114,6 +115,7 @@ def build() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int)
     p.add_argument("--max-pages", type=int, default=3)
     p.add_argument("--no-checker", action="store_true")
+    p.add_argument("--no-readme", action="store_true", help="don't refresh the accuracy block in README.md")
     p.set_defaults(fn=cmd_bench)
     p = sub.add_parser("serve", help="Run the web app")
     p.add_argument("--host", default="127.0.0.1")

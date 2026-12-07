@@ -1,5 +1,6 @@
 name: Accuracy benchmark
 # Scans a fresh set of live fake and genuine websites and commits the results to the README.
+# Manual runs can re-scan an existing dataset (calibration) or draw a held-out set that excludes earlier ones.
 on:
   push:
     branches: [main]
@@ -12,6 +13,21 @@ on:
       real:
         description: "Live genuine sites to scan"
         default: "250"
+      dataset:
+        description: "Re-scan this existing CSV instead of drawing a new set (leave empty for a fresh set)"
+        default: ""
+      exclude:
+        description: "Space-separated CSVs whose sites must not be drawn again (held-out runs)"
+        default: ""
+      seed:
+        description: "Sampling seed (empty = today's date)"
+        default: ""
+      out:
+        description: "Results folder"
+        default: "benchmarks/results"
+      readme:
+        description: "Refresh the accuracy block in README.md (true/false)"
+        default: "true"
   schedule:
     - cron: "17 3 * * 1"   # every Monday
 permissions:
@@ -23,21 +39,32 @@ jobs:
   bench:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      OUT: ${{ inputs.out || 'benchmarks/results' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -e .
-      - name: Build a fresh labelled set of live sites
-        run: python benchmarks/build_dataset.py --fake ${{ inputs.fake || '250' }} --real ${{ inputs.real || '250' }} --out benchmarks/dataset.csv
+      - name: Choose the labelled set of live sites
+        run: |
+          mkdir -p "$OUT"
+          if [ -n "${{ inputs.dataset }}" ]; then
+            cp "${{ inputs.dataset }}" benchmarks/dataset.csv
+          else
+            SEED="${{ inputs.seed }}"
+            EXCL="${{ inputs.exclude }}"
+            python benchmarks/build_dataset.py --fake ${{ inputs.fake || '250' }} --real ${{ inputs.real || '250' }} \
+              ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out benchmarks/dataset.csv
+          fi
       - name: Scan every site with maker and checker
-        run: webtrust bench benchmarks/dataset.csv --out benchmarks/results --workers 24
+        run: webtrust bench benchmarks/dataset.csv --out "$OUT" --workers 24 ${{ inputs.readme == 'false' && '--no-readme' || '' }}
       - name: Commit results
         run: |
-          cp benchmarks/dataset.csv benchmarks/results/dataset.csv
+          cp benchmarks/dataset.csv "$OUT/dataset.csv"
           git config user.name "webtrust-benchmark"
           git config user.email "webtrust-benchmark@users.noreply.github.com"
-          git add benchmarks/results README.md
-          git commit -m "Benchmark results $(date -u +%Y-%m-%d)" || echo "no changes"
+          git add "$OUT" README.md
+          git commit -m "Benchmark results $(date -u +%Y-%m-%d) ($OUT)" || echo "no changes"
           git pull --rebase origin main && git push
