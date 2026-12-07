@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" font-family="Helvetica,Arial,sans-serif" font-size="12">
+<rect width="720" height="260" fill="#fbfaf5"/>
+<text x="40" y="22" font-size="14" font-weight="700" fill="#1d2433">Fraud probability given to each site</text>
+<rect x="470" y="12" width="12" height="12" fill="#be2a2e"/><text x="487" y="22" fill="#1d2433">confirmed fakes</text>
+<rect x="590" y="12" width="12" height="12" fill="#34509b"/><text x="607" y="22" fill="#1d2433">genuine</text>
+<rect x="44.0" y="145.2" width="28.0" height="74.8" fill="#34509b"/>
+<text x="58.0" y="141.2" text-anchor="middle" fill="#1d2433">32</text>
+<rect x="72.0" y="220.0" width="28.0" height="0.0" fill="#be2a2e"/>
+<text x="72.0" y="236" text-anchor="middle" fill="#4a5266">0-10%</text>
+<rect x="108.0" y="40.0" width="28.0" height="180.0" fill="#34509b"/>
+<text x="122.0" y="36.0" text-anchor="middle" fill="#1d2433">77</text>
+<rect x="136.0" y="203.6" width="28.0" height="16.4" fill="#be2a2e"/>
+<text x="150.0" y="199.6" text-anchor="middle" fill="#1d2433">7</text>
+<text x="136.0" y="236" text-anchor="middle" fill="#4a5266">10-20%</text>
+<rect x="172.0" y="121.8" width="28.0" height="98.2" fill="#34509b"/>
+<text x="186.0" y="117.8" text-anchor="middle" fill="#1d2433">42</text>
+<rect x="200.0" y="199.0" width="28.0" height="21.0" fill="#be2a2e"/>
+<text x="214.0" y="195.0" text-anchor="middle" fill="#1d2433">9</text>
+<text x="200.0" y="236" text-anchor="middle" fill="#4a5266">20-30%</text>
+<rect x="236.0" y="135.8" width="28.0" height="84.2" fill="#34509b"/>
+<text x="250.0" y="131.8" text-anchor="middle" fill="#1d2433">36</text>
+<rect x="264.0" y="199.0" width="28.0" height="21.0" fill="#be2a2e"/>
+<text x="278.0" y="195.0" text-anchor="middle" fill="#1d2433">9</text>
+<text x="264.0" y="236" text-anchor="middle" fill="#4a5266">30-40%</text>
+<rect x="300.0" y="166.2" width="28.0" height="53.8" fill="#34509b"/>
+<text x="314.0" y="162.2" text-anchor="middle" fill="#1d2433">23</text>
+<rect x="328.0" y="187.3" width="28.0" height="32.7" fill="#be2a2e"/>
+<text x="342.0" y="183.3" text-anchor="middle" fill="#1d2433">14</text>
+<text x="328.0" y="236" text-anchor="middle" fill="#4a5266">40-50%</text>
+<rect x="364.0" y="156.9" width="28.0" height="63.1" fill="#34509b"/>
+<text x="378.0" y="152.9" text-anchor="middle" fill="#1d2433">27</text>
+<rect x="392.0" y="161.6" width="28.0" height="58.4" fill="#be2a2e"/>
+<text x="406.0" y="157.6" text-anchor="middle" fill="#1d2433">25</text>
+<text x="392.0" y="236" text-anchor="middle" fill="#4a5266">50-60%</text>
+<rect x="428.0" y="206.0" width="28.0" height="14.0" fill="#34509b"/>
+<text x="442.0" y="202.0" text-anchor="middle" fill="#1d2433">6</text>
+<rect x="456.0" y="217.7" width="28.0" height="2.3" fill="#be2a2e"/>
+<text x="470.0" y="213.7" text-anchor="middle" fill="#1d2433">1</text>
+<text x="456.0" y="236" text-anchor="middle" fill="#4a5266">60-70%</text>
+<rect x="492.0" y="215.3" width="28.0" height="4.7" fill="#34509b"/>
+<text x="506.0" y="211.3" text-anchor="middle" fill="#1d2433">2</text>
+<rect x="520.0" y="215.3" width="28.0" height="4.7" fill="#be2a2e"/>
+<text x="534.0" y="211.3" text-anchor="middle" fill="#1d2433">2</text>
+<text x="520.0" y="236" text-anchor="middle" fill="#4a5266">70-80%</text>
+<rect x="556.0" y="220.0" width="28.0" height="0.0" fill="#34509b"/>
+<rect x="584.0" y="217.7" width="28.0" height="2.3" fill="#be2a2e"/>
+<text x="598.0" y="213.7" text-anchor="middle" fill="#1d2433">1</text>
+<text x="584.0" y="236" text-anchor="middle" fill="#4a5266">80-90%</text>
+<rect x="620.0" y="213.0" width="28.0" height="7.0" fill="#34509b"/>
+<text x="634.0" y="209.0" text-anchor="middle" fill="#1d2433">3</text>
+<rect x="648.0" y="159.2" width="28.0" height="60.8" fill="#be2a2e"/>
+<text x="662.0" y="155.2" text-anchor="middle" fill="#1d2433">26</text>
+<text x="648.0" y="236" text-anchor="middle" fill="#4a5266">90-100%</text>
+<line x1="40" x2="680" y1="220" y2="220" stroke="#1d2433"/>
+</svg>
