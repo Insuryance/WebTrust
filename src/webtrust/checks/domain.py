@@ -28,6 +28,10 @@ def domain_age(c: Ctx):
     if age < 365:
         return hit(1, f"registered {created} ({age} days ago)", ["rdap"])
     if age > 3 * 365:
+        # An old domain vouches for its owner, not for a page someone slipped onto it.
+        from .link import borrows_age
+        if borrows_age(c):
+            return clear(f"registered {created}, but the link points to a page that doesn't belong to the site")
         return hit(-2, f"registered {created}", ["rdap"])
     return clear(f"registered {created}")
 

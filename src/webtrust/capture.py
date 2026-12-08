@@ -60,6 +60,9 @@ class Capture:
     tls: Optional[dict] = None
     lookups: Dict[str, object] = field(default_factory=dict)  # optional public lookups (wayback, crt.sh)
     errors: List[str] = field(default_factory=list)
+    root_url: Optional[str] = None      # the site's own homepage, fetched when the link points deeper
+    root_html: Optional[str] = None
+    rendered: Optional[dict] = None     # headless-browser view of the landing page (render.py)
 
     @property
     def reachable(self) -> bool:
@@ -73,6 +76,10 @@ class Capture:
         """Content hashes of every evidence item, so a reason can cite exactly what it saw."""
         ev = {f"page:{u}": sha(h) for u, h in self.pages.items()}
         ev.update({f"script:{u}": sha(s) for u, s in self.scripts.items()})
+        if self.root_html is not None:
+            ev[f"root:{self.root_url}"] = sha(self.root_html)
+        if self.rendered:
+            ev["rendered"] = sha(self.rendered.get("html", "") + json.dumps(self.rendered.get("requests", [])))
         if self.rdap is not None:
             ev["rdap"] = sha(json.dumps(self.rdap, sort_keys=True))
         for k, v in self.dns.items():
@@ -87,7 +94,9 @@ class Capture:
         return {"profile": self.profile, "captured_at": self.captured_at, "status": self.status,
                 "final_url": self.final_url, "redirects": self.redirects, "pages": list(self.pages),
                 "scripts": list(self.scripts), "rdap": self.rdap, "dns": self.dns, "tls": self.tls,
-                "lookups": self.lookups, "errors": self.errors, "evidence": self.evidence()}
+                "lookups": self.lookups, "errors": self.errors, "root_url": self.root_url,
+                "rendered": {k: v for k, v in (self.rendered or {}).items() if k != "html"} or None,
+                "evidence": self.evidence()}
 
 
 # ---------------------------------------------------------------- RDAP
@@ -166,7 +175,10 @@ SKIP_SCRIPT = re.compile(r"googletagmanager|google-analytics|gstatic|jquery|boot
 
 
 def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4, max_scripts: int = 5,
-            protocols: bool = True, lookups: bool = False, probes: bool = True) -> Capture:
+            protocols: bool = True, lookups: bool = False, probes: bool = True, render: Optional[bool] = None) -> Capture:
+    if render is None:
+        import os
+        render = os.environ.get("WEBTRUST_RENDER", "") not in ("", "0", "false")
     client = client or LiveClient()
     url = normalize_url(url)
     host = parse_host(urlparse(url).hostname or "")
@@ -200,6 +212,17 @@ def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4,
                 if r is not None and r.ok:
                     cap.scripts[s] = r.text
             origin = f"{urlparse(home.url).scheme}://{urlparse(home.url).netloc}"
+            # A link deep into a site may be a page planted on someone else's server: keep the real homepage to compare.
+            landing = urlparse(home.url)
+            if landing.path.strip("/") or landing.query:
+                r = safe("root", client.get, origin + "/", profile)
+                if r is not None and r.ok and r.text.strip():
+                    cap.root_url, cap.root_html = r.url, r.text
+            if render and profile != "crawler":
+                from .render import render_page
+                cap.rendered = safe("render", render_page, home.url, profile, home.text)
+                if cap.rendered and cap.rendered.get("use"):
+                    cap.pages[home.url] = cap.rendered["html"]   # the page as a visitor's browser builds it
             r = safe("robots", client.get, origin + "/robots.txt", profile, "text/plain", 100_000)
             if r is not None and r.status == 200 and "<html" not in r.text[:500].lower():
                 cap.robots = r.text
@@ -235,6 +258,9 @@ def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4,
         from .rdap import fetch as rdap_fetch
         raw = safe("rdap", rdap_fetch, reg, client, profile)
         cap.rdap = parse_rdap(raw) if raw else None
+        if (cap.rdap is None or not cap.rdap.get("created")) and not getattr(client, "offline", False):
+            from .whois import lookup as whois_lookup
+            cap.rdap = safe("whois", whois_lookup, reg) or cap.rdap
         for key, name, rtype in (("mx", reg, "MX"), ("txt", reg, "TXT"), ("dmarc", f"_dmarc.{reg}", "TXT"),
                                  ("caa", reg, "CAA"), ("ds", reg, "DS"), ("ns", reg, "NS"),
                                  ("wildcard", f"wt-{secrets.token_hex(4)}.{reg}", "A")):

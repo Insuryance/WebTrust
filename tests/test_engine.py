@@ -9,7 +9,7 @@ from webtrust.checks.base import Result
 
 def test_every_registered_check_is_in_the_catalog():
     assert set(REGISTRY) <= set(catalog())
-    assert len(catalog()) == 217
+    assert len(catalog()) >= 217   # the catalog only grows; ids are unique keys
     assert len(REGISTRY) >= 160
 
 

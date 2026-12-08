@@ -14,7 +14,7 @@ def test_cli_example(capsys):
 def test_cli_catalog(capsys):
     main(["catalog", "--json"])
     rows = json.loads(capsys.readouterr().out)
-    assert len(rows) == 217 and sum(r["implemented"] for r in rows) >= 160
+    assert len(rows) >= 217 and len({r["id"] for r in rows}) == len(rows) and sum(r["implemented"] for r in rows) >= 160
 
 
 def test_ssrf_guard():

@@ -2168,5 +2168,165 @@
   "how": "\"Cures\", \"FDA approved\" supplements, celebrity endorsements.",
   "signal": "contradiction",
   "points": "+3"
+ },
+ {
+  "id": "U-U01",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Bare IP address",
+  "how": "The link's host is an IP address rather than a domain name.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-U02",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Text before @ in the link",
+  "how": "https://bank.com@other.site goes to other.site; the part before @ only disguises it.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-U03",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Unusual port",
+  "how": "The link names a port other than 80 or 443.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-U04",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Page inside a system or upload folder",
+  "how": "The landing page lives under wp-admin, wp-includes, wp-content, uploads, images, vendor, cgi-bin or similar (the WordPress login itself excepted).",
+  "signal": "contradiction",
+  "points": "+3 with a form, +1 without"
+ },
+ {
+  "id": "U-U05",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Email address carried in the link",
+  "how": "An email address in the query, fragment or path, plain or base64-encoded: the page was made for one recipient.",
+  "signal": "contradiction",
+  "points": "+3"
+ },
+ {
+  "id": "U-U06",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Sign-in words in the host name",
+  "how": "login, webmail, oauth, verify, secure, wallet and similar as a host label on a domain that no watched brand owns.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-U07",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Page planted on someone else's site",
+  "how": "For a deep link, the site's own homepage is fetched too. Gate when the landing page poses as a brand the homepage never links to; +3 when it collects secrets.",
+  "signal": "gate",
+  "points": "Gate, or +3"
+ },
+ {
+  "id": "U-U08",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Script-style page name",
+  "how": "The landing page is a bare .php/.asp file with a name kits use (auth.php, next.php, verify.php).",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-U09",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "One-off token in the link",
+  "how": "A long random token in the path, query or fragment (UUIDs excepted).",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-U10",
+  "group": "Link & landing page",
+  "scope": "universal",
+  "method": "URL",
+  "check": "Link forwards to another site",
+  "how": "A redirect parameter (url=, next=, redirect=) points at a different domain.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-B19",
+  "group": "Behaviour & code",
+  "scope": "universal",
+  "method": "HTML",
+  "check": "Blocks inspection",
+  "how": "devtools-detection libraries, debugger traps, or F12 blocked.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-J01",
+  "group": "Runtime behaviour",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Page built by script",
+  "how": "Under 40 words in the download, several times more once a browser runs its scripts.",
+  "signal": "missing",
+  "points": "+1"
+ },
+ {
+  "id": "U-J02",
+  "group": "Runtime behaviour",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Contacts a messaging bot or webhook while loading",
+  "how": "Requests to api.telegram.org, Discord webhooks, webhook.site, ngrok and similar while the page loads.",
+  "signal": "gate",
+  "points": "Gate"
+ },
+ {
+  "id": "U-J03",
+  "group": "Runtime behaviour",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Looks up the visitor's IP location",
+  "how": "Requests to ipapi.co, ip-api.com, ipinfo.io and similar: kits log where each victim is.",
+  "signal": "contradiction",
+  "points": "+2"
+ },
+ {
+  "id": "U-J04",
+  "group": "Runtime behaviour",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Connects to crypto-wallet services on load",
+  "how": "WalletConnect, Web3Modal or blockchain RPC endpoints contacted as the page opens.",
+  "signal": "contradiction",
+  "points": "+3 on a new, free-hosted or one-page site, +1 otherwise"
+ },
+ {
+  "id": "U-J05",
+  "group": "Runtime behaviour",
+  "scope": "universal",
+  "method": "Browser",
+  "check": "Pop-up dialogs on load",
+  "how": "alert, confirm or prompt dialogs as soon as the page opens.",
+  "signal": "contradiction",
+  "points": "+2"
  }
 ]

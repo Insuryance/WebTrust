@@ -39,6 +39,8 @@ def _one(row: dict, checker: bool, max_pages: int) -> dict:
         "verticals": sorted(m.verticals), "seconds": round(time.time() - t, 1),
         # every triggered maker check with its points, so weights can be refit offline without re-scanning
         "triggered": {r.id: r.points for r in m.results if r.triggered},
+        "rendered": bool((m.cap.rendered or {}).get("use")),
+        "age_source": (m.cap.rdap or {}).get("source", "rdap" if m.cap.rdap else None),
         "checker_gates": sorted(r.id for r in (v.checker.results if v.checker else []) if r.is_gate),
         "evidence": {r.id: r.evidence[:160] for r in m.results if r.is_gate},
     }

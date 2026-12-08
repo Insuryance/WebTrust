@@ -69,7 +69,7 @@ def servers_for(registrable: str, client, profile: str = "desktop") -> List[str]
 
 def _gate(base: str) -> threading.Semaphore:
     with _lock:
-        return _gates.setdefault(base, threading.Semaphore(4))
+        return _gates.setdefault(base, threading.Semaphore(2))
 
 
 def fetch(registrable: str, client, profile: str = "desktop") -> Optional[str]:
@@ -85,11 +85,12 @@ def fetch(registrable: str, client, profile: str = "desktop") -> Optional[str]:
     text = None
     for url in urls:
         base = url.split("/domain/")[0]
-        for attempt in range(3):
+        for attempt in range(5):
             with _gate(base):
                 r = client.get(url, profile, ACCEPT, 400_000)
-            if r is not None and r.status == 429 and attempt < 2:
-                time.sleep(1.5 * (attempt + 1))
+            if r is not None and r.status in (429, 503) and attempt < 4:
+                wait = r.headers.get("retry-after", "")
+                time.sleep(min(10.0, float(wait)) if wait.isdigit() else 1.5 * (attempt + 1))
                 continue
             break
         if r is not None and r.status == 200 and r.text.strip().startswith("{"):

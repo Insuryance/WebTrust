@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -22,6 +23,8 @@ def cmd_scan(a) -> int:
     from .report import to_json, to_markdown, to_text
     from .store import History
     client, now, url = None, None, a.url
+    if getattr(a, "render", False):
+        os.environ["WEBTRUST_RENDER"] = "1"
     if a.snapshot:
         url, client, n = load_snapshot(a.snapshot)
         now = date.fromisoformat(n) if n else None
@@ -92,6 +95,8 @@ def build() -> argparse.ArgumentParser:
     p.add_argument("--no-checker", action="store_true", help="Skip the independent second pass")
     p.add_argument("--delay", type=float, default=0, help="Seconds between maker and checker captures")
     p.add_argument("--lookups", action="store_true", help="Also query the Internet Archive and crt.sh")
+    p.add_argument("--render", action="store_true",
+                   help='Also open the page in headless Chromium (pip install "webtrust[render]" && playwright install chromium)')
     p.add_argument("--allowlist", help="File of domains you have verified, one per line")
     p.add_argument("--history", action="store_true", help="Record fingerprints and match against sites you flagged before")
     p.add_argument("--evidence", action="store_true", help="Include the evidence bundle in JSON output")

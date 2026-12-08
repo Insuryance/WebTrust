@@ -1,0 +1,214 @@
+"""Edge cases in links and landing pages (added 2026-12-09).
+
+Each case is a small offline site served by ReplayClient, so the suite needs no network.
+"""
+import os
+import threading
+from datetime import date
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from webtrust.capture import capture
+from webtrust.makerchecker import assess
+from webtrust.net import ReplayClient
+from webtrust.scanner import scan
+
+NOW = date(2026, 12, 9)
+PLUMBER = ("<html><head><title>Ridgeway Plumbing | Columbus, OH</title></head><body><h1>Ridgeway Plumbing</h1>"
+           "<p>Family plumbers serving Columbus since 1998. Water heaters, drains and repiping.</p>"
+           "<a href='/contact'>Contact</a> <a href='/login'>Customer login</a></body></html>")
+MS_LOGIN = ("<html><head><title>Sign in to your Microsoft account</title></head><body><h1>Microsoft</h1>"
+            "<form action='next.php' method='post'><input name='loginfmt' type='email'>"
+            "<input name='passwd' type='password'><button>Sign in</button></form></body></html>")
+OWN_LOGIN = ("<html><head><title>Customer login | Ridgeway Plumbing</title></head><body><h1>Ridgeway Plumbing</h1>"
+             "<form action='/session' method='post'><input name='email'><input name='pw' type='password'></form></body></html>")
+
+
+def run(url, routes, **kw):
+    client = ReplayClient(routes)
+    return {r.id: r for r in scan(url, client, NOW, "desktop", **kw).results}
+
+
+def site(**pages):
+    return {u: {"text": h} for u, h in pages.items()}
+
+
+# ---- the link
+
+def test_text_before_at_hides_the_destination():
+    res = run("https://www.chase.com@secure-login.example.top/", site(**{"https://secure-login.example.top/": "<p>hi</p>"}))
+    assert res["U-U02"].is_gate
+
+
+def test_bare_ip_and_odd_port():
+    res = run("http://203.0.113.7:8443/x", site(**{"http://203.0.113.7:8443/x": "<p>hello there</p>"}))
+    assert res["U-U01"].triggered and res["U-U03"].triggered
+
+
+def test_email_in_link_plain_base64_and_placeholder():
+    for url in ("https://a.example.com/r?email=jane.doe%40gmail.com",
+                "https://a.example.com/r#amFuZS5kb2VAZ21haWwuY29t",          # base64 of the address
+                "https://a.example.com/r?email=3mail@b.c"):                  # a kit's placeholder
+        res = run(url, site(**{url.split("#")[0]: "<p>Loading your document</p>"}))
+        assert res["U-U05"].triggered, url
+
+
+def test_signin_words_in_host_only_off_brand():
+    res = run("https://webmail-oauth.lygrunfeng.com/", site(**{"https://webmail-oauth.lygrunfeng.com/": "<p>x</p>"}))
+    assert res["U-U06"].triggered
+    res = run("https://secure.chase.com/", site(**{"https://secure.chase.com/": "<p>x</p>"}))
+    assert not res["U-U06"].triggered
+    res = run("https://loginwise.com/", site(**{"https://loginwise.com/": "<p>x</p>"}))   # a word inside a name is not a label
+    assert not res["U-U06"].triggered
+
+
+def test_uuid_is_not_a_one_off_token_but_a_random_slug_is():
+    u1 = "https://a.example.com/orders/123e4567-e89b-12d3-a456-426614174000"
+    u2 = "https://a.example.com/auth78503386/cpsesldyywnwcum8x2"
+    assert not run(u1, site(**{u1: "<p>x</p>"}))["U-U09"].triggered
+    assert run(u2, site(**{u2: "<p>x</p>"}))["U-U09"].triggered
+
+
+def test_redirect_param_to_another_site():
+    u = "https://news.example.com/out?url=https%3A%2F%2Fevil.example.net%2Flogin"
+    assert run(u, site(**{u: "<p>x</p>"}))["U-U10"].triggered
+    u = "https://news.example.com/out?next=/account"
+    assert not run(u, site(**{u: "<p>x</p>"}))["U-U10"].triggered
+
+
+# ---- deep pages
+
+def test_brand_login_planted_in_an_upload_folder():
+    url = "https://ridgewayplumbing.com/wp-content/uploads/2024/ms/index.html"
+    res = run(url, site(**{"https://ridgewayplumbing.com/": PLUMBER, url: MS_LOGIN}))
+    assert res["U-U07"].is_gate
+    assert res["U-U04"].points == 3
+
+
+def test_the_sites_own_login_page_is_not_planted():
+    url = "https://ridgewayplumbing.com/login"
+    res = run(url, site(**{"https://ridgewayplumbing.com/": PLUMBER, url: OWN_LOGIN}))
+    assert not res["U-U07"].triggered
+    assert not res["U-U04"].triggered
+
+
+def test_wordpress_login_is_not_a_system_folder_page():
+    url = "https://ridgewayplumbing.com/wp-login.php"
+    res = run(url, site(**{"https://ridgewayplumbing.com/": PLUMBER, url: OWN_LOGIN}))
+    assert not res["U-U04"].triggered
+
+
+def test_old_domain_does_not_vouch_for_a_planted_page():
+    from webtrust.checks.base import Ctx
+    from webtrust.checks.domain import domain_age
+    from webtrust.extract import extract
+    from webtrust.domains import parse_host
+    url = "https://ridgewayplumbing.com/wp-content/uploads/2024/ms/index.html"
+    cap = capture(url, ReplayClient(site(**{"https://ridgewayplumbing.com/": PLUMBER, url: MS_LOGIN})), protocols=False, probes=False)
+    cap.rdap = {"created": "2009-04-01"}
+    ctx = Ctx(cap=cap, f=extract(cap), now=NOW, host=parse_host("ridgewayplumbing.com"), verticals=set())
+    assert domain_age(ctx).points == 0
+
+
+# ---- pages that don't behave
+
+@pytest.mark.parametrize("status", [404, 500, 503])
+def test_error_pages_give_a_cautious_verdict(status):
+    url = "https://gone.example.com/"
+    v = assess(url, ReplayClient({url: {"status": status, "text": "<h1>Error</h1>"}}), now=NOW, checker=False)
+    assert v.shown not in ("Low risk",)
+
+
+def test_empty_and_binary_bodies_do_not_crash():
+    for body in ("   ", "%PDF-1.7\x00\x01binary", "<html><body></body></html>"):
+        url = "https://odd.example.com/"
+        v = assess(url, ReplayClient({url: {"text": body}}), now=NOW, checker=False)
+        assert v.shown
+
+
+def test_idn_uppercase_and_trailing_dot_hosts():
+    for url in ("https://XN--PYPAL-4VE.COM/", "https://example.com./", "https://bücher.example/"):
+        host = url.split("/")[2]
+        res = run(url, site(**{url: "<p>hello</p>"}))
+        assert "U-U01" in res, host
+
+
+def test_anti_inspection_script():
+    js = "<script>setInterval(function(){debugger;},100);document.onkeydown=function(e){if(e.keyCode==123){e.preventDefault()}}</script>"
+    url = "https://x.example.com/"
+    assert run(url, site(**{url: "<p>Claim your reward</p>" + js}))["U-B19"].triggered
+
+
+# ---- what the browser sees
+
+def _with_rendered(url, rendered, html="<div id=app></div>"):
+    client = ReplayClient(site(**{url: html}))
+    cap = capture(url, client, protocols=False, probes=False, render=False)
+    cap.rendered = rendered
+    return {r.id: r for r in scan(url, client, NOW, "desktop", cap=cap).results}
+
+
+def test_runtime_requests_to_a_bot_are_a_gate():
+    res = _with_rendered("https://claim.example.top/", {
+        "static_words": 0, "rendered_words": 120, "use": True, "dialogs": [],
+        "requests": [{"host": "api.telegram.org", "path": "/bot123/sendMessage", "method": "POST", "type": "fetch", "data": True},
+                     {"host": "ipapi.co", "path": "/json", "method": "GET", "type": "fetch", "data": False}]})
+    assert res["U-J02"].is_gate and res["U-J03"].triggered and res["U-J01"].triggered
+
+
+def test_runtime_checks_are_skipped_without_a_browser():
+    url = "https://plain.example.com/"
+    res = run(url, site(**{url: "<p>hello</p>"}))
+    assert "U-J02" not in res or res["U-J02"].triggered is None
+
+
+def _chromium_available():
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            p.chromium.launch().close()
+        return True
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not _chromium_available(), reason="Chromium for Playwright is not installed")
+def test_render_sees_a_page_built_by_script(tmp_path, monkeypatch):
+    (tmp_path / "index.html").write_text(
+        "<html><head><title>Loading</title></head><body><div id=app></div><script>"
+        "document.getElementById('app').innerHTML = '<h1>Wallet sync</h1><p>' + 'Enter your recovery phrase to restore access. '.repeat(12) + "
+        "'</p><form><input name=seed_phrase><button>Restore</button></form>';"
+        "fetch('https://api.telegram.org/bot1/sendMessage').catch(()=>{});</script></body></html>")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(tmp_path)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("WEBTRUST_RENDER_ALLOW_PRIVATE", "1")
+    from webtrust import render
+    render._public.cache_clear()
+    try:
+        out = render.render_page(f"http://127.0.0.1:{server.server_port}/", "desktop", "<div id=app></div>")
+    finally:
+        server.shutdown()
+    assert out["use"] and out["rendered_words"] > 60
+    assert "seed_phrase" in out["html"]
+    assert any(q["host"] == "api.telegram.org" for q in out["requests"])
+
+
+# ---- registration records over WHOIS
+
+@pytest.mark.parametrize("text,created", [
+    ("Domain Name: GOOGLE.ME\nCreation Date: 2008-06-13T17:17:40Z\nRegistry Expiry Date: 2027-06-13T17:17:40Z\n", "2008-06-13"),
+    ("Domain:             google.it\nStatus:             ok\nCreated:            1999-12-10 00:00:00\n", "1999-12-10"),
+    ("domain:        YANDEX.RU\ncreated:       1997-09-23T09:45:07Z\npaid-till:     2027-09-30T21:00:00Z\n", "1997-09-23"),
+    ("Domain name:\n  example.co.uk\n    Registered on: 26-Nov-1996\n    Expiry date:  26-Nov-2027\n", "1996-11-26"),
+    ("[Domain Name]  EXAMPLE.JP\n[Registered Date]  2001/02/03\n", "2001-02-03"),
+])
+def test_whois_creation_dates(text, created):
+    from webtrust.whois import parse
+    assert parse(text)["created"] == created
+
+
+def test_whois_without_a_date_is_unknown():
+    from webtrust.whois import parse
+    assert parse("Domain: google.de\nStatus: connect\nChanged: 2018-03-12T21:44:25+01:00\n") is None

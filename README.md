@@ -6,7 +6,7 @@ WebTrust checks a website the way a fraud analyst would. It looks at the domain,
 
 ![A toll-payment phishing page: 99%, likely fake, maker and checker agree](docs/verdict-fake.png)
 
-- **217 checks**, 166 automated, every one documented with how it is computed ([the full list](#the-checks)).
+- **233 checks**, 182 automated, every one documented with how it is computed ([the full list](#the-checks)).
 - **Maker-checker.** Two captures, two scoring methods, one verdict only when they agree.
 - **Your side of the story.** Eight questions about how the link reached you, because that often says more than the site does.
 - **Open-source detection built in**: IOK phishing-kit rules, dnstwist look-alike domains, and techniques from Phishpedia, PhishIntention, Lookyloo and kitphishr.
@@ -123,7 +123,7 @@ WebTrust never shows "Low risk" while the two disagree. It also won't show "Low 
 
 ## The checks
 
-217 checks in ten layers that apply to every website, plus nine US industry packs that switch on when the page text matches: investing and crypto, banking and payments, loans and credit, online stores, jobs, rentals, tech support, charities, health and pharmacy. Run `webtrust catalog` to see them all, with ● for automated and ○ for manual. The source of truth is [`src/webtrust/data/catalog.json`](src/webtrust/data/catalog.json).
+233 checks in twelve layers that apply to every website (including the link itself and what the page does once a browser runs it), plus nine US industry packs that switch on when the page text matches: investing and crypto, banking and payments, loans and credit, online stores, jobs, rentals, tech support, charities, health and pharmacy. Run `webtrust catalog` to see them all, with ● for automated and ○ for manual. The source of truth is [`src/webtrust/data/catalog.json`](src/webtrust/data/catalog.json).
 
 | Layer | Examples |
 |---|---|
@@ -159,7 +159,7 @@ Licences and credits: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 POST /api/scan        {"url": "example.com", "answers": {"c1": 5}, "checker": true}
 POST /api/example/{name}
 GET  /api/questions   the eight customer questions
-GET  /api/catalog     all 217 checks, with which are automated
+GET  /api/catalog     all 233 checks, with which are automated
 GET  /api/benchmark   the latest accuracy run
 ```
 
@@ -169,7 +169,7 @@ The live scanner refuses private and internal addresses (SSRF protection) and ra
 
 - **It estimates; it doesn't prove.** A brand-new honest business can score high, and a careful scammer on an aged domain can score low. "High risk" means the site could not be verified as a real business.
 - **Don't publish a score as an accusation.** Use it to decide what to verify and whether to pay.
-- **51 of the 217 checks still need a person or a public registry**: Secretary of State filings, FINRA BrokerCheck, NMLS, FDIC BankFind, Street View. The web app lists them under each verdict as "Couldn't check".
+- **51 of the 233 checks still need a person or a public registry**: Secretary of State filings, FINRA BrokerCheck, NMLS, FDIC BankFind, Street View. The web app lists them under each verdict as "Couldn't check".
 - **The page is read as delivered, without running its scripts.** Kits that build the whole page in JavaScript show almost nothing to a static fetch, and that is where most of the remaining misses are.
 - **Calibrated on a few hundred sites.** Refit with `python benchmarks/calibrate.py <your results.jsonl>` on labelled sites from your own traffic.
 

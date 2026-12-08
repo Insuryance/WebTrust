@@ -44,13 +44,17 @@ jobs:
     timeout-minutes: 120
     env:
       OUT: ${{ inputs.out || 'benchmarks/results' }}
+      WEBTRUST_RENDER: "1"
       WEBTRUST_SPLIT: ${{ inputs.dataset == '' && (inputs.split || 'holdout') || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e .
+      - name: Install WebTrust with the headless browser
+        run: |
+          pip install -e ".[render]"
+          python -m playwright install --with-deps chromium
       - name: Choose the labelled set of live sites
         env:
           GITHUB_TOKEN: ${{ github.token }}
