@@ -68,6 +68,13 @@ webtrust example fake-shop             # an offline example, no network needed
 webtrust serve                         # the web app at http://127.0.0.1:8000
 ```
 
+Pages that build themselves with JavaScript (common in phishing kits and crypto drainers) need a real browser. Install the optional headless Chromium and add `--render`, or set `WEBTRUST_RENDER=1` for the web app:
+
+```bash
+pip install -e ".[web,render]" && python -m playwright install chromium
+webtrust scan suspicious-site.com --render
+```
+
 Add what happened to you:
 
 ```bash

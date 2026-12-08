@@ -12,32 +12,37 @@
 <text x="46" y="28.0" font-size="11" fill="#5b6170" text-anchor="end">100%</text>
 <text x="54.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
 <text x="54.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">first run</text>
-<text x="226.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
-<text x="226.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">holdout 1</text>
-<text x="398.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
-<text x="398.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">holdout 2</text>
-<text x="570.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
-<text x="570.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">weekly</text>
-<polyline points="54.0,107.0 226.0,72.5 398.0,67.0 570.0,72.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text x="183.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
+<text x="183.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">holdout 1</text>
+<text x="312.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
+<text x="312.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">holdout 2</text>
+<text x="441.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-07</text>
+<text x="441.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">weekly</text>
+<text x="570.0" y="284" font-size="11" fill="#5b6170" text-anchor="middle">12-09</text>
+<text x="570.0" y="298" font-size="11" fill="#5b6170" text-anchor="middle">holdout 1</text>
+<polyline points="54.0,107.0 183.0,72.5 312.0,67.0 441.0,72.7 570.0,63.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="54.0" cy="107.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="226.0" cy="72.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="398.0" cy="67.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="570.0" cy="72.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polyline points="54.0,105.5 226.0,89.7 398.0,112.1 570.0,109.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="183.0" cy="72.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.0" cy="67.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="441.0" cy="72.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="570.0" cy="63.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="54.0,105.5 183.0,89.7 312.0,112.1 441.0,109.8 570.0,88.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="54.0" cy="105.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="226.0" cy="89.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="398.0" cy="112.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="570.0" cy="109.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<polyline points="54.0,181.7 226.0,232.0 398.0,257.1 570.0,245.5" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="183.0" cy="89.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.0" cy="112.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="441.0" cy="109.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="570.0" cy="88.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="54.0,181.7 183.0,232.0 312.0,257.1 441.0,245.5 570.0,241.6" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="54.0" cy="181.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<circle cx="226.0" cy="232.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<circle cx="398.0" cy="257.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<circle cx="570.0" cy="245.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<circle cx="584" cy="68.7" r="4" fill="#257de0"/>
-<text x="594" y="72.7" font-size="12" fill="#1d2433"><tspan font-weight="700">79.9%</tspan> Accuracy</text>
-<circle cx="584" cy="105.8" r="4" fill="#f47230"/>
-<text x="594" y="109.8" font-size="12" fill="#1d2433"><tspan font-weight="700">64.6%</tspan> Fakes caught</text>
-<circle cx="584" cy="241.5" r="4" fill="#00b894"/>
-<text x="594" y="245.5" font-size="12" fill="#1d2433"><tspan font-weight="700">8.5%</tspan> False alarms</text>
+<circle cx="183.0" cy="232.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.0" cy="257.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="441.0" cy="245.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="570.0" cy="241.6" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="584" cy="59.7" r="4" fill="#257de0"/>
+<text x="594" y="63.7" font-size="12" fill="#1d2433"><tspan font-weight="700">83.6%</tspan> Accuracy</text>
+<circle cx="584" cy="84.9" r="4" fill="#f47230"/>
+<text x="594" y="88.9" font-size="12" fill="#1d2433"><tspan font-weight="700">73.2%</tspan> Fakes caught</text>
+<circle cx="584" cy="237.6" r="4" fill="#00b894"/>
+<text x="594" y="241.6" font-size="12" fill="#1d2433"><tspan font-weight="700">10.1%</tspan> False alarms</text>
 <text x="54" y="322" font-size="11" fill="#5b6170">Every point is a separate set of live sites that were not used to tune the rules.</text>
 </svg>
