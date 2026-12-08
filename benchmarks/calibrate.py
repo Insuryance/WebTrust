@@ -36,7 +36,11 @@ from webtrust.scoring import GREEN_CAP, MIDPOINT, SLOPE  # noqa: E402
 
 MIN_SUPPORT = 6
 PENALTY = 0.001   # chosen by 5-fold cross-validation on the 2026-12-07 calibration run
+# 2026-12-09: with a fixed FAKE_SHARE of 0.25 and the previous weights as prior, 5-fold CV on that
+# day's calibration run gave 84.9% accuracy, 75.4% recall, 7.8% false positives (vs 83.8 / 70.2 / 5.7
+# with no refit). Shares of 0.2 and 0.3 traded recall for false alarms on either side.
 FLAG_AT = 0.45
+FAKE_SHARE = 0.25   # see loss(); None falls back to BALANCE
 BALANCE = 0.25   # chosen by cross-validation: ~79% recall at ~8% false positives on the calibration half
 
 
@@ -126,10 +130,12 @@ def loss(rows, w, base, groups):
     eps = 1e-6
     pos = sum(r["label"] for r in rows) or 1
     neg = (len(rows) - pos) or 1
-    wf = (neg / pos) ** BALANCE
+    # Weight fakes so they make up FAKE_SHARE of the training mass whatever the run's mix, so the
+    # probabilities (and the fixed bands) mean the same thing from one calibration run to the next.
+    wf = (FAKE_SHARE / (1 - FAKE_SHARE)) * (neg / pos) if FAKE_SHARE else (neg / pos) ** BALANCE
     ll = -sum(wf * math.log(max(eps, prob(r, w, groups))) if r["label"] else math.log(max(eps, 1 - prob(r, w, groups)))
               for r in rows) / (wf * pos + neg)
-    return ll + PENALTY * sum((w[k] - base[k]) ** 2 for k in w)
+    return ll + PENALTY * sum((w[k] - base[k]) ** 2 for k in w if k in base)
 
 
 def metrics(rows, w, groups):
@@ -140,24 +146,37 @@ def metrics(rows, w, groups):
     return {"accuracy": (tp + neg - fp) / len(rows), "recall": tp / pos, "fpr": fp / neg, "precision": tp / max(1, tp + fp)}
 
 
-def fit(rows):
+def fit(rows, prior=None, only=None):
+    """prior: points from an earlier calibration. Checks it covers start from, and are pulled back
+    toward, those values; new checks start from their published points."""
     cat = catalog()
     groups = {cid: c["group"] for cid, c in cat.items()}
     support = Counter(key(cid, pts) for r in rows for cid, pts in r["triggered"].items() if pts != "gate")
     base = {k: float(k.split("@")[1]) for k, n in support.items() if n >= MIN_SUPPORT and float(k.split("@")[1]) != 0}
+    if prior:
+        base.update({k: v for k, v in prior.items() if k in base})
+    if only:    # refit only these checks (by id prefix); everything else keeps the prior
+        base = {k: v for k, v in base.items() if k.startswith(tuple(only))}
+        frozen = {k: v for k, v in (prior or {}).items() if k not in base}
+    else:
+        frozen = {}
     w = dict(base)
-    best = loss(rows, w, base, groups)
+    _loss = loss
+
+    def loss_(rows_, w_, base_, groups_):
+        return _loss(rows_, {**frozen, **w_}, base_, groups_)
+    best = loss_(rows, w, base, groups)
     for _ in range(6):
         moved = False
         for k in sorted(w, key=lambda k: -support[k]):
-            red = base[k] > 0
+            red = float(k.split("@")[1]) > 0
             grid = [x / 2 for x in range(0, 13)] if red else [-x / 2 for x in range(0, 9)]
             for v in grid:
                 if v == w[k]:
                     continue
                 old = w[k]
                 w[k] = v
-                cur = loss(rows, w, base, groups)
+                cur = loss_(rows, w, base, groups)
                 if cur < best - 1e-6:
                     best, moved = cur, True
                 else:
@@ -171,18 +190,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+", help="one or more results.jsonl files from calibration runs")
     ap.add_argument("--out", default="src/webtrust/data/weights.json")
+    ap.add_argument("--only", nargs="*", help="refit only checks whose id starts with these prefixes (e.g. U-U U-J)")
+    ap.add_argument("--prior", help="an earlier weights.json to start from (keeps what earlier runs learned)")
     a = ap.parse_args()
     rows = pool(a.results)
     if not rows:
         sys.exit("no rows with a 'triggered' log; re-run the benchmark with the current code")
-    w, base, groups, support = fit(rows)
+    prior = {k: float(v) for k, v in json.loads(Path(a.prior).read_text())["points"].items()} if a.prior else None
+    w, base, groups, support = fit(rows, prior, a.only)
+    if prior:   # report and keep changes relative to the published points, as before
+        published = {k: float(k.split("@")[1]) for k in w}
+        carried = {k: v for k, v in prior.items() if k not in w}
+        w = {**carried, **w}
+        base = {**{k: float(k.split("@")[1]) for k in carried}, **published}
     before, after = metrics(rows, base, groups), metrics(rows, w, groups)
     print(f"{len(rows)} sites; in-sample accuracy {before['accuracy']:.3f} -> {after['accuracy']:.3f} "
           f"(recall {after['recall']:.3f}, false positives {after['fpr']:.3f}) - judge it on a held-out run, not this number")
     changed = {k: v for k, v in w.items() if v != base[k]}
     for k in sorted(changed, key=lambda k: -abs(changed[k] - base[k])):
         print(f"  {k:16} {base[k]:+.1f} -> {changed[k]:+.1f}   (fired on {support[k]} sites)")
-    out = {"fitted_on": a.results, "sites": len(rows), "rule": "published points unless listed; key is ID@published-points",
+    out = {"fitted_on": a.results, "prior": a.prior, "fake_share": FAKE_SHARE, "sites": len(rows), "rule": "published points unless listed; key is ID@published-points",
            "points": {k: v for k, v in sorted(changed.items())}}
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {len(changed)} changed weights to {a.out}")

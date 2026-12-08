@@ -1,7 +1,6 @@
 {
  "fitted_on": [
-  "benchmarks/runs/2026-12-07-calibration/results.jsonl",
-  "benchmarks/runs/2026-12-07-calibration-2/results.jsonl"
+  "benchmarks/runs/2026-12-09-calibration/results.jsonl"
  ],
  "sites": 576,
  "rule": "published points unless listed; key is ID@published-points",
@@ -48,5 +47,7 @@
   "U-T06@2": 1.5,
   "U-T09@1": 0.5,
   "U-T10@1": 1.5
- }
+ },
+ "prior": "points fitted on 2026-12-07 (benchmarks/runs/2026-12-07-calibration, -calibration-2); every check pulled toward them",
+ "fake_share": 0.25
 }
