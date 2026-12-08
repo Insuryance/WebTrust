@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+from pathlib import Path
 import json
 import time
 from dataclasses import dataclass, field
@@ -36,10 +37,17 @@ def rules_version() -> str:
     h = hashlib.sha256()
     h.update(__version__.encode())
     h.update(data_file("catalog.json").read_bytes())
-    try:
-        h.update(data_file("iok/SOURCE_COMMIT").read_bytes())
-    except FileNotFoundError:
-        pass
+    # Everything that can change a verdict: the catalog, the calibrated points, the brand and US
+    # tables, the kit rules' source commit, and the check code itself.
+    for name in ("weights.json", "brands.json", "us_tables.json", "iok/SOURCE_COMMIT"):
+        try:
+            h.update(data_file(name).read_bytes())
+        except FileNotFoundError:
+            pass
+    pkg = Path(__file__).parent
+    for f in sorted(list(pkg.glob("checks/*.py")) + [pkg / n for n in ("scoring.py", "makerchecker.py", "capture.py", "extract.py", "render.py")]):
+        if f.exists():
+            h.update(f.read_bytes())
     return f"{__version__}+{h.hexdigest()[:8]}"
 
 

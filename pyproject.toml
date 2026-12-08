@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "webtrust"
-version = "2.0.0"
+version = "2.1.0"
 description = "Find the red flags on a website and estimate whether it is a fraud, with an independent maker-checker second pass."
 readme = "README.md"
 license = { text = "MIT" }

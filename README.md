@@ -10,7 +10,7 @@ WebTrust checks a website the way a fraud analyst would. It looks at the domain,
 - **Maker-checker.** Two captures, two scoring methods, one verdict only when they agree.
 - **Your side of the story.** Eight questions about how the link reached you, because that often says more than the site does.
 - **Open-source detection built in**: IOK phishing-kit rules, dnstwist look-alike domains, and techniques from Phishpedia, PhishIntention, Lookyloo and kitphishr.
-- **Measured on live sites**, re-run every week. The numbers below are updated automatically.
+- **Measured on live sites**, re-run every week. The numbers below are updated automatically, and [the improvement log](docs/IMPROVEMENTS.md) shows every run since the first.
 
 ## Accuracy
 
@@ -50,28 +50,11 @@ How it's measured: every run builds a fresh set of **live** websites. Fakes are 
 
 One caveat about the labels: Tranco ranks sites by traffic, not honesty. Its lower bands include some new gambling, adware and link-farm domains that WebTrust flags, and they count as false positives here.
 
-### Every run so far
+### How it has improved
 
-| Run | Sites | Accuracy | Fakes caught | Genuine sites wrongly flagged | Notes |
-|---|---:|---:|---:|---:|---|
-| [Baseline](benchmarks/runs/2026-12-07-baseline/latest.md) | 449 | 65.7% | 66.3% | 34.8% | First rules, hand-set points |
-| [Holdout 1](benchmarks/runs/2026-12-07-holdout-1/latest.md) | 459 | 80.0% | 72.9% | 14.1% | Gates fixed, points calibrated. The maker alone scored 81.5% with 9.2% false alarms; the checker still counted uncalibrated points, disagreed on half the sites and pushed them riskier |
-| [Holdout 2](benchmarks/runs/2026-12-07-holdout-2/latest.md) (table above) | 428 | 82.2% | 63.6% | 3.7% | The checker reads calibrated strengths, with thresholds chosen on the calibration half; maker and checker now agree on 80% of sites. New sampling seed. Of the fakes not flagged, 47 of 67 were shown as "Unverified" rather than cleared: only 20 of 184 fakes (11%) got "Low risk" |
+![Accuracy, fakes caught and false alarms on every run on unseen sites](docs/accuracy-history.svg)
 
-The two holdout runs differ by more than the rule change explains (false alarms 9.2% → 3.3% for the maker alone), so read any single run as roughly ±5 points.
-
-The calibration runs are archived too ([1](benchmarks/runs/2026-12-07-calibration/latest.md), [2](benchmarks/runs/2026-12-07-calibration-2/latest.md)). No rule or weight was tuned on a holdout run.
-
-### What the first live run changed
-
-The first run (2026-12-07, archived in [`benchmarks/runs/2026-12-07-baseline`](benchmarks/runs/2026-12-07-baseline/)) scored **65.7% accuracy with a 34.8% false-positive rate**. That was not good enough, and the logs showed why:
-
-| Problem found | Fix |
-|---|---|
-| Domain age never fired, because the rdap.org redirector rate-limited every lookup | RDAP registries are found through IANA's bootstrap file and queried directly, with back-off |
-| 47 genuine sites hit a gate. The causes: `p.scr` / `t.exe` in minified code read as installers, "bbb" inside image hashes read as a BBB seal, reCAPTCHA read as a phishing kit, "example.com" in code samples read as template leftovers | Word-bounded seal detection; only kit, target and drainer IOK rules are gates; installers need a real redirect; context rules for canonical tags, FDIC claims, return promises and cloaking |
-| Free-platform pages were judged by the platform's DNS and registration | Those checks no longer run on `*.github.io`, `*.pages.dev` and similar. The page is judged by what it does: collect logins, ask for a wallet, or pose as a brand |
-| Absence flags (no US address, non-US language) punished real foreign sites | Refitted to zero on the calibration half |
+Every day of work ends with a test on live sites that tuning never saw. **[The improvement log](docs/IMPROVEMENTS.md)** lists every run, what changed before it and why, and [docs/DAILY.md](docs/DAILY.md) describes the routine. One caution when reading it: two runs with the same rules can differ by about 4 points, because each draws different live sites.
 
 ## Quick start
 
