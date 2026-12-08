@@ -188,11 +188,14 @@ def test_render_sees_a_page_built_by_script(tmp_path, monkeypatch):
     render._public.cache_clear()
     try:
         out = render.render_page(f"http://127.0.0.1:{server.server_port}/", "desktop", "<div id=app></div>")
+        again = render.render_page(f"http://127.0.0.1:{server.server_port}/", "mobile", "<div id=app></div>")   # same browser, second context
     finally:
         server.shutdown()
     assert out["use"] and out["rendered_words"] > 60
     assert "seed_phrase" in out["html"]
     assert any(q["host"] == "api.telegram.org" for q in out["requests"])
+    assert again["use"]
+    assert render.render_page("http://127.0.0.1:1/", "desktop", "<p>" + "word " * 400 + "</p>") is None   # a full static page is not re-rendered
 
 
 # ---- registration records over WHOIS

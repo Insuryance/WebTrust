@@ -139,3 +139,11 @@ def test_free_platform_page_is_judged_by_what_it_does():
                   '<input type="password" name="pw"></form></body></html>', url="https://paypa1-help.github.io/")
     assert docs["U-D10"].points == 1
     assert login["U-D10"].points == 3
+
+
+def test_catalog_ids_are_unique_in_the_file():
+    # catalog() is keyed by id, so a duplicate would silently replace another check (U-R01 nearly did).
+    import json
+    from webtrust.domains import data_file
+    ids = [c["id"] for c in json.loads(data_file("catalog.json").read_text())]
+    assert len(ids) == len(set(ids))

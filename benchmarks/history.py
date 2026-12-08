@@ -128,6 +128,9 @@ def main():
               "", "## What changed, day by day", ""]
     for note in sorted(CHANGES.glob("*.md"), reverse=True):
         lines += [note.read_text().strip(), ""]
+    nxt = ROOT / "benchmarks" / "NEXT.md"
+    if nxt.exists():
+        lines += [nxt.read_text().strip(), ""]
     (DOCS / "IMPROVEMENTS.md").write_text("\n".join(lines).rstrip() + "\n")
     print(f"wrote docs/IMPROVEMENTS.md ({len(evals)} evaluation runs, {len(list(CHANGES.glob('*.md')))} change notes)")
 

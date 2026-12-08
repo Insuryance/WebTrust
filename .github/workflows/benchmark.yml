@@ -45,6 +45,7 @@ jobs:
     env:
       OUT: ${{ inputs.out || 'benchmarks/results' }}
       WEBTRUST_RENDER: "1"
+      WEBTRUST_RENDER_SLOTS: "8"
       WEBTRUST_SPLIT: ${{ inputs.dataset == '' && (inputs.split || 'holdout') || '' }}
     steps:
       - uses: actions/checkout@v4
