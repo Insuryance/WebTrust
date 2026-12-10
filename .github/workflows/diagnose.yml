@@ -6,16 +6,21 @@ on:
       urls:
         description: "Space-separated URLs"
         required: true
+      render:
+        description: "Also open pages in headless Chromium (true/false)"
+        default: "true"
 permissions:
   contents: read
 jobs:
   diagnose:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      WEBTRUST_RENDER: ${{ inputs.render == 'true' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e .
+      - run: pip install -e ".[render]" && python -m playwright install --with-deps chromium
       - run: python benchmarks/diagnose.py ${{ inputs.urls }}

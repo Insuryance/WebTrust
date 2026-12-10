@@ -14,9 +14,13 @@ def one(url):
     out = [f"### {url}  ->  {v.shown} ({v.probability:.2f}); maker {v.maker.score.band}, checker {v.checker_band}"]
     f = v.maker.facts
     out.append(f"  seals={f.seals[:4]} canonical={f.meta.get('canonical', '')[:80]} og:url={f.meta.get('og:url', '')[:80]}")
+    from webtrust.scoring import points_of
+    s = v.maker.score
+    out.append(f"  score={s.score:.1f} gates={s.gates} insufficient={s.insufficient} verticals={sorted(v.maker.verticals)}")
+    out.append(f"  rdap={v.maker.cap.rdap} rendered={bool((v.maker.cap.rendered or {}).get('use'))} final={v.maker.cap.final_url}")
     for r in sorted(v.maker.results, key=lambda r: r.id):
         if r.triggered:
-            out.append(f"  {r.id:8} {str(r.points):5} {r.evidence[:220]}")
+            out.append(f"  {r.id:8} {str(r.points):5} counted={points_of(r)!s:5} {r.evidence[:220]}")
     return "\n".join(out)
 
 
