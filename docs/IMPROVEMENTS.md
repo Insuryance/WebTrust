@@ -25,6 +25,15 @@ Calibration runs, used only to fit weights: [2026-12-07 Calibration 1](../benchm
 
 ## What changed, day by day
 
+### 2026-12-10 · Fix: a genuine young company read as risky
+
+Found by scanning a real startup's own site (finlead.ai, registered 2026), not by a benchmark run. Before the fix the current rules put it at *Unverified* (17%); after, at *Low risk* (12%), with maker and checker agreeing.
+
+- **Mail on a sibling domain.** The site has no MX record because the company receives mail at finleadai.com. When a site publishes an address on a domain with the same name and that domain receives mail, "no MX record" now clears.
+- **"Apr" is a month, not APR.** Dates such as "Apr 2026" counted towards the lending industry pack. APR must now be written in capitals.
+
+No benchmark run yet. The next holdout run will measure both changes.
+
 ### 2026-12-09 · Day 2: read the link, open the page in a real browser, find more domain ages
 
 **Result (holdout 2026-12-09, 476 unseen live sites):** 83.6% accuracy, 73.2% of fakes caught, 10.1% false alarms. Compared with the two previous unseen-site runs (82.2% and 79.9% accuracy):
