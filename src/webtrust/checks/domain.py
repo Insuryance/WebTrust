@@ -5,7 +5,7 @@ import re
 from datetime import date
 from urllib.parse import urlparse
 
-from ..domains import brand_owning, brand_sibling, brand_tokens_in, machine_made, site_name, decode_idna, lookalike_of, parse_host, scripts_in, tables
+from ..domains import same_owner_name, brand_owning, brand_sibling, brand_tokens_in, machine_made, site_name, decode_idna, lookalike_of, parse_host, scripts_in, tables
 from ..extract import similarity
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
@@ -156,6 +156,11 @@ def mx(c: Ctx):
     if v is None:
         return unknown("DNS unavailable")
     if v == []:
+        name = site_name(c.host)
+        for d, mxs in (c.cap.dns.get("mx_other") or {}).items():
+            other = site_name(parse_host(d))
+            if mxs and len(name) >= 4 and (other.startswith(name) or name.startswith(other) or same_owner_name(name, other)):
+                return clear(f"no MX here, but the site's email domain {d} receives mail")
         own = any(e.endswith("@" + c.host.registrable) for e in c.f.emails)
         return hit(2 if own else 1, "no MX record" + (" though the site lists an address at this domain" if own else ""), ["dns:mx"])
     return clear(", ".join(v[:2]))

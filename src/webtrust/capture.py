@@ -265,6 +265,16 @@ def capture(url: str, client=None, profile: str = "desktop", max_pages: int = 4,
                                  ("caa", reg, "CAA"), ("ds", reg, "DS"), ("ns", reg, "NS"),
                                  ("wildcard", f"wt-{secrets.token_hex(4)}.{reg}", "A")):
             cap.dns[key] = safe(f"dns {key}", client.dns, name, rtype)
+        # Companies often receive mail on a sibling domain (site on brand.ai, mail at brandai.com).
+        # Look up MX for up to two other email domains the pages publish.
+        if cap.dns.get("mx") == []:
+            others = []
+            for html in cap.pages.values():
+                for d in re.findall(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)", html):
+                    d = d.lower().rstrip(".")
+                    if parse_host(d).registrable not in (reg, "") and d not in others and "." in d:
+                        others.append(parse_host(d).registrable)
+            cap.dns["mx_other"] = {d: safe(f"dns mx {d}", client.dns, d, "MX") for d in list(dict.fromkeys(others))[:2]}
         if cap.pages and (cap.final_url or url).startswith("https"):
             cap.tls = safe("tls", client.tls, urlparse(cap.final_url or url).hostname)
         elif cap.status == -1:

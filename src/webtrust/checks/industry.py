@@ -10,7 +10,7 @@ VERTICALS = {
     "investing": r"\b(?:invest(?:ing|ment|or)s?|trading|portfolio|returns?|staking|forex|bitcoin|crypto(?:currency)?|stocks?|brokerage|wealth management)\b",
     "crypto": r"\b(?:bitcoin|ethereum|crypto(?:currency)?|usdt|wallet|defi|nft|airdrop|token|staking|blockchain)\b",
     "banking": r"\b(?:checking account|savings account|debit card|online banking|routing number|direct deposit|money transfer|remittance|send money|neobank)\b",
-    "lending": r"\b(?:loans?|apr|credit score|credit repair|debt relief|debt settlement|mortgage|refinanc\w*|student loan|cash advance|payday)\b",
+    "lending": r"\b(?:loans?|(?-i:APR)|credit score|credit repair|debt relief|debt settlement|mortgage|refinanc\w*|student loan|cash advance|payday)\b",
     "shop": r"\b(?:add to cart|checkout|free shipping|shop now|in stock|out of stock|sale price|compare at|our products|shopping cart)\b",
     "jobs": r"\b(?:job openings?|we(?:'re| are) hiring|apply now|careers|remote job|work from home|recruit(?:er|ing|ment)|salary)\b",
     "rentals": r"\b(?:for rent|rental|lease|landlord|tenant|bedroom|sq\.? ?ft|apartment|property management)\b",
@@ -21,10 +21,9 @@ VERTICALS = {
 
 
 def detect_verticals(text: str) -> Set[str]:
-    low = text.lower()
     out = set()
     for v, pat in VERTICALS.items():
-        if len(re.findall(pat, low)) >= 3:
+        if len(re.findall(pat, text, re.I)) >= 3:
             out.add(v)
     return out
 

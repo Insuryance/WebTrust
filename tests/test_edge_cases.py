@@ -215,3 +215,20 @@ def test_whois_creation_dates(text, created):
 def test_whois_without_a_date_is_unknown():
     from webtrust.whois import parse
     assert parse("Domain: google.de\nStatus: connect\nChanged: 2018-03-12T21:44:25+01:00\n") is None
+
+
+# ---- genuine young companies (regressions from a founder checking their own site, 2026-12-10)
+
+def test_mail_on_a_sibling_domain_counts():
+    url = "https://finlead.ai/"
+    client = ReplayClient({url: {"text": "<p>Write to surya@finleadai.com</p>"}},
+                          dns={"finlead.ai MX": [], "finleadai.com MX": ["10 mx.zoho.in"]})
+    cap = capture(url, client, probes=False)
+    res = {r.id: r for r in scan(url, client, NOW, "desktop", cap=cap).results}
+    assert res["U-D12"].triggered is False and "finleadai.com" in res["U-D12"].evidence
+
+
+def test_month_abbreviation_is_not_lending():
+    from webtrust.checks.industry import detect_verticals
+    assert "lending" not in detect_verticals("Updated Apr 3. Launched Apr 2026. Webinar Apr 20. Commission payouts for carriers.")
+    assert "lending" in detect_verticals("Personal loans from 6.9% APR. Check your rate. Loans up to $50k. Low APR.")
