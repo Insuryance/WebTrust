@@ -12,10 +12,13 @@ Each day follows the same steps, so that every claim of improvement is measured 
    `split=calibration`, a new seed and `out=benchmarks/runs/<date>-calibration`, then:
 
    ```bash
-   python benchmarks/calibrate.py benchmarks/runs/<date>-calibration/results.jsonl
+   python benchmarks/calibrate.py benchmarks/runs/<date>-calibration/results.jsonl \
+       --prior benchmarks/runs/<previous>-calibration/weights.json
    ```
 
-   Pool only runs made with the current checks: older runs don't contain the new ones.
+   Pool only runs made with the current checks: older runs don't contain the new ones. The script
+   also fits the checker's thresholds; keep the previous `weights.json` next to its calibration run
+   so the next refit can start from it.
 4. **Test on unseen sites.** Run the workflow with `split=holdout`, a seed not used before and
    `readme=true`. Archive the output as `benchmarks/runs/<date>-holdout-<n>`. Never tune on a
    holdout run; if a holdout run reveals a bug, fix it and say so in the change note.

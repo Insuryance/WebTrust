@@ -5,7 +5,7 @@ phishing and scam pages from OpenPhish, Phishing.Database and ScamSniffer, again
 Tranco and GitHub Pages. This page records each test and what changed before it.
 How a day of work runs is in [DAILY.md](DAILY.md).
 
-**Latest:** 83.6% accuracy on 476 live sites (2026-12-09 Holdout 1). **First run:** 65.7%.
+**Latest:** 90.9% accuracy on 450 live sites (2026-12-31 Holdout 2). **First run:** 65.7%.
 
 ![Accuracy, fakes caught and false alarms on every evaluation run](accuracy-history.svg)
 
@@ -13,6 +13,10 @@ How a day of work runs is in [DAILY.md](DAILY.md).
 
 | Run | Sites | Accuracy | Precision | Fakes caught | Genuine sites wrongly flagged | Fakes given "Low risk" | Maker-checker agreed | Rules |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [2026-12-31 Holdout 2](../benchmarks/runs/2026-12-31-holdout-2/latest.md) | 450 | 90.9% | 90.3% | 90.7% | 9.0% | 9 of 216 | 69.1% | `2.2.0+09d676c5` |
+| [2026-12-31 Holdout 1](../benchmarks/runs/2026-12-31-holdout-1/latest.md) | 467 | 83.5% | 85.3% | 80.4% | 13.5% | 35 of 230 | 72.8% | `2.2.0+aaf1d7da` |
+| [2026-12-21 Weekly](../benchmarks/runs/2026-12-21-weekly/latest.md) | 495 | 89.3% | 89.5% | 89.1% | 10.5% | 8 of 248 | 53.7% | `2.1.0+ce383e22` |
+| [2026-12-14 Weekly](../benchmarks/runs/2026-12-14-weekly/latest.md) | 414 | 87.9% | 85.7% | 83.6% | 9.2% | 8 of 165 | 66.4% | `2.1.0+ce383e22` |
 | [2026-12-09 Holdout 1](../benchmarks/runs/2026-12-09-holdout-1/latest.md) | 476 | 83.6% | 81.4% | 73.2% | 10.1% | 9 of 179 | 71.2% | `2.1.0+2361606a` |
 | [2026-12-07 Weekly](../benchmarks/runs/2026-12-07-weekly/latest.md) | 437 | 79.9% | 85.3% | 64.6% | 8.5% | 21 of 189 | 78.7% | `2.0.0+1c7f896e` |
 | [2026-12-07 Holdout 2](../benchmarks/runs/2026-12-07-holdout-2/latest.md) | 428 | 82.2% | 92.9% | 63.6% | 3.7% | 20 of 184 | 79.9% | `2.0.0+1c7f896e` |
@@ -21,9 +25,46 @@ How a day of work runs is in [DAILY.md](DAILY.md).
 
 Runs differ by a few points even with the same rules, because each draws different live sites. Read a single change of under ~4 points as noise.
 
-Calibration runs, used only to fit weights: [2026-12-07 Calibration 1](../benchmarks/runs/2026-12-07-calibration/latest.md) (342 sites), [2026-12-07 Calibration 2](../benchmarks/runs/2026-12-07-calibration-2/latest.md) (340 sites), [2026-12-09 Calibration 1](../benchmarks/runs/2026-12-09-calibration/latest.md) (524 sites)
+Calibration runs, used only to fit weights: [2026-12-07 Calibration 1](../benchmarks/runs/2026-12-07-calibration/latest.md) (342 sites), [2026-12-07 Calibration 2](../benchmarks/runs/2026-12-07-calibration-2/latest.md) (340 sites), [2026-12-09 Calibration 1](../benchmarks/runs/2026-12-09-calibration/latest.md) (524 sites), [2026-12-31 Calibration 1](../benchmarks/runs/2026-12-31-calibration/latest.md) (675 sites), [2026-12-31 Calibration 2](../benchmarks/runs/2026-12-31-calibration-2/latest.md) (529 sites)
 
 ## What changed, day by day
+
+### 2026-12-31 · Day 3: compare with other projects, judge personal sites fairly, match brand icons, fix the benchmark
+
+**Result (holdout 2, 450 unseen live sites):**
+
+| | Accuracy | Fakes caught | False alarms | Fakes given "Low risk" |
+|---|---:|---:|---:|---:|
+| Holdout 2 | 90.9% | 90.7% | 9.0% | 9 of 216 |
+| Previous best (weekly run, 2026-12-21) | 89.3% | 89.1% | 10.5% | 8 of 248 |
+
+GitHub Pages sites wrongly flagged fell to 8% (3 of 36), from 20–22% in December.
+
+**Holdout 1 the same day scored only 83.5%, with 13.5% false alarms.** The checker thresholds fitted that morning counted two red groups as "High risk". Because a one-band disagreement shows the riskier band, 15 genuine sites the maker called "Unverified" were published as "High risk". The calibration run had already shown the cost (false alarms 4.5% → 7.7%). The thresholds are now fitted under a rule that they may not raise calibration false alarms by more than a point. Holdout 2 used a new sampling seed; 19 of its 234 genuine sites were also in holdout 1.
+
+**Compared with other open-source projects** (now in the README): Phishpedia, PhishIntention and PhishLLM (logo and brand matching from USENIX Security papers), PhishLang (a client-side Chrome extension, NDSS 2026), Lookyloo (browser capture for analysts), phishing_catcher (domain-name scoring), and the many "URL features + random forest" repos. WebTrust was the only one with plain-language reasons, two independent scans and a public weekly test on unseen live sites. It lacked visual brand matching, a browser extension and basic repo hygiene.
+
+What changed:
+- **Personal and project sites.** Business-identity checks (legal name, address, contact details, named people) no longer run on pages that have real content, sell nothing, collect nothing and aren't on a brand-new domain.
+  - The first version skipped them for *every* non-selling page. That let through a campaign of blank drainer pages on random domains (280 of 389 calibration fakes), so it was narrowed the same day.
+  - A project page redirecting to its owner's domain no longer counts as a redirect away.
+  - A formspree contact form is proof of nothing unless the page asks for secrets.
+- **U-I15, brand icons.** The page's favicon is compared with each watched brand's own icon, fetched live from the brand's site, by two perceptual hashes. The first threshold matched simple shapes (Target's bullseye, Venmo's V) at 13 bits, so it was tightened to copies within 3–4 bits.
+- **U-D21, generated names.** Registered names like `a48tqthd` or `kcdcmdlt` (digits between letter scraps, or almost no vowels).
+- **Speed.** Everything after the landing page is fetched in parallel, and every request has a wall-clock read deadline. The median scan in the benchmark went from 92 s (12-21 weekly) to 56–58 s.
+- **Benchmark.**
+  - It runs on four machines and merges their results; the 2026-12-28 weekly run had died mid-scan on one machine.
+  - Each site has a 5-minute limit.
+  - The brand-icon fetch can no longer stall a run.
+  - Phishing.Database is read from its new home (phish.co.za).
+  - Every fake feed gets an equal quota.
+  - A full run now takes about 20 minutes instead of 40–70.
+- **Calibration.** `calibrate.py` fits the checker's thresholds together with the points. Refitting the points alone had left maker and checker agreeing on 53% of sites.
+- **Repo.**
+  - A Chrome extension that checks the current tab with your local WebTrust.
+  - CI now lints, runs the browser tests with Chromium, and builds and health-checks the Docker image, which now includes the browser.
+  - SECURITY.md, issue forms and Dependabot.
+  - The weekly runs of 12-14 and 12-21 are archived.
 
 ### 2026-12-10 · Fix: a genuine young company read as risky
 
@@ -63,13 +104,12 @@ Why: the 121 fakes missed on 2026-12-07 fell into three groups, and each got its
 
 ## What to work on next
 
-Ranked by how many misses or false alarms each would remove. Updated 2026-12-09.
+Ranked by how many misses or false alarms each would remove. Updated 2026-12-31.
 
-1. **False alarms on GitHub Pages** (5 of 30 in the 2026-12-09 holdout). Personal and project sites with little text and a contact form score like a free-host phish. The free-host rule should give more weight to what the page *asks for* and less to what it lacks.
-2. **Keep every capture and replay new checks on all of them.** Each calibration run has only ~100–230 fakes, and a new check can only be fitted on runs made after it exists. Saving raw captures of calibration-half sites (as workflow artifacts, not in the repo) would let every new check be replayed offline on every past site.
-3. **Cleaner genuine labels.** Gambling, piracy and adult sites from Tranco's lower bands make up about a quarter of false alarms. A second genuine source, such as sites of registered US businesses, would make the false-alarm rate more honest.
-4. **Pages that look like a brand without naming it.** Copy the Phishpedia idea without a dataset: compare the page's favicon and logo with the brand's own, fetched live from the brand's domain.
-5. **Hijacked homepages on old domains.** The optional Wayback lookup could compare today's homepage with the site's past.
-6. **Domains still without an age** (35 of 476). .de and a few others publish no creation date at all. The first certificate in certificate-transparency logs is the next-best proxy.
+1. **Rethink "publish the riskier band".** When maker and checker are one band apart, the riskier one is shown. In most runs that costs little. Whenever the checker runs hot, though, it turns genuine "Unverified" sites into "High risk": on the first 2026-12-31 holdout, half of the false alarms came from it. Options are to show the maker's band with a "second scan saw more risk" note, or to publish the riskier band only when the checker's extra risk comes from a contradiction or a gate.
+2. **Cleaner genuine labels.** Tranco's lower bands keep supplying freshly registered random domains (n7a9u6d8.com, q3h7m2.com) and casino sites that are themselves sketchy. They count as false alarms here. A second genuine source, such as sites of registered US businesses, would make the false-alarm rate more honest.
+3. **Keep every capture, replay new checks on all of them.** Each calibration run has 300–400 fakes from a few campaigns, so weights swing with whichever campaign is live that week. Saving raw captures of calibration-half sites (as workflow artifacts, not in the repo) would let every new check be fitted on every past site.
+4. **"Contact form only" on big media sites.** U-A10 now weighs +3, and news and finance portals (cnbc.com) often list no phone or address on the homepage. It should look at the pages behind "Contact" and "About" before it fires.
+5. **Screenshot-level brand matching.** Icon matching catches copied favicons; kits that copy a brand's layout with a different icon still pass. A small logo detector on the rendered screenshot (Phishpedia's approach) is the next step up.
+6. **Hijacked homepages on old domains.** The optional Wayback lookup could compare today's homepage with the site's past.
 7. **Measure the industry packs.** Phishing feeds rarely contain fake shops, loan scams or investment platforms, so most of the 87 industry checks are barely tested.
-8. **Speed.** Median scan time went from ~40 s to ~110 s with the browser and the extra fetches. Fetching key pages, scripts and DNS in parallel would win most of that back.
