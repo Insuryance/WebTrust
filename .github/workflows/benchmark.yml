@@ -66,7 +66,7 @@ jobs:
             python benchmarks/build_dataset.py --fake ${{ inputs.fake || '250' }} --real ${{ inputs.real || '250' }} \
               --split ${{ inputs.split || 'holdout' }} ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out dataset.csv
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dataset
           path: dataset.csv
@@ -93,7 +93,7 @@ jobs:
           name: dataset
       - name: Scan this quarter of the sites with maker and checker
         run: webtrust bench dataset.csv --out shard --workers 16 --shard ${{ matrix.shard }}/4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shard-${{ matrix.shard }}
