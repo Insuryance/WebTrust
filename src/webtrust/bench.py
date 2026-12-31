@@ -12,7 +12,7 @@ import os
 import random
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, TimeoutError, as_completed
 from datetime import date
 from pathlib import Path
 from typing import List
@@ -24,7 +24,20 @@ from .net import LiveClient
 FLAG = {"High risk", "Likely fake"}
 
 
+SITE_DEADLINE = int(os.environ.get("WEBTRUST_SITE_DEADLINE", "300"))
+_watch = ThreadPoolExecutor(64, thread_name_prefix="site")
+
+
 def _one(row: dict, checker: bool, max_pages: int) -> dict:
+    """One site, with a hard deadline: a site that hangs becomes an error row, not a stuck run."""
+    fut = _watch.submit(_scan_one, row, checker, max_pages)
+    try:
+        return fut.result(timeout=SITE_DEADLINE)
+    except TimeoutError:
+        return {**row, "error": f"timed out after {SITE_DEADLINE} s"}
+
+
+def _scan_one(row: dict, checker: bool, max_pages: int) -> dict:
     t = time.time()
     try:
         v = assess(row["url"], LiveClient(timeout=10), checker=checker, max_pages=max_pages)
@@ -244,10 +257,18 @@ def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, check
             fh.flush()                      # a runner that dies still leaves what it scanned
             if k % 25 == 0:
                 print(f"{k}/{len(rows)} scanned", file=sys.stderr)
+    timed_out = sum(1 for r in done if str(r.get("error", "")).startswith("timed out"))
+    if timed_out:
+        print(f"{timed_out} site(s) hit the {SITE_DEADLINE} s deadline", file=sys.stderr)
     if shard:
         print(f"shard {shard}: {len(done)} sites -> {out / name}")
-        return 0
-    return report(done, out, readme)
+        code = 0
+    else:
+        code = report(done, out, readme)
+    if timed_out:      # threads of sites that hung are still running; don't wait for them
+        sys.stdout.flush()
+        os._exit(code)
+    return code
 
 
 def merge(out_dir: str, readme: bool = True) -> int:

@@ -118,7 +118,21 @@ class LiveClient:
                 url = urljoin(url, r.headers["location"])
                 r.close()
                 continue
-            body = r.raw.read(max_bytes, decode_content=True) or b""
+            # Read in chunks against a wall-clock deadline: a server that drips one byte at a time
+            # resets the socket timeout forever (one benchmark shard hung for over an hour on 2026-12-31).
+            chunks, size, deadline = [], 0, start + self.timeout * 3
+            try:
+                while size < max_bytes:
+                    b = r.raw.read(min(65536, max_bytes - size), decode_content=True)
+                    if not b:
+                        break
+                    chunks.append(b)
+                    size += len(b)
+                    if time.time() > deadline:
+                        break
+            except Exception:  # noqa: BLE001 - a broken stream still gives what arrived
+                pass
+            body = b"".join(chunks)
             r.close()
             image = accept.startswith("image")
             enc = None if image else (r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1"

@@ -88,7 +88,11 @@ class _Service:
     def render(self, url, profile, timeout):
         import asyncio
         fut = asyncio.run_coroutine_threadsafe(self._render(url, profile), self.loop)
-        return fut.result(timeout=timeout)
+        try:
+            return fut.result(timeout=timeout)
+        except BaseException:
+            fut.cancel()        # frees the browser slot; the coroutine's finally closes its context
+            raise
 
     async def _render(self, url, profile):
         hdr = PROFILES.get(profile, PROFILES["desktop"])

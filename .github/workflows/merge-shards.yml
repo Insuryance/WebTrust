@@ -1,0 +1,53 @@
+name: Merge benchmark shards
+# Recover a benchmark run whose report job didn't run (a shard timed out or was cancelled):
+# download whatever shards it uploaded, summarise them and commit.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The Accuracy benchmark run to recover"
+        required: true
+      out:
+        description: "Results folder"
+        required: true
+      split:
+        description: "holdout or calibration (only labels the summary)"
+        default: "calibration"
+      readme:
+        description: "Refresh the accuracy block in README.md (true/false)"
+        default: "false"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OUT: ${{ inputs.out }}
+      WEBTRUST_SPLIT: ${{ inputs.split }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Combine the shards that exist and summarise
+        run: |
+          mkdir -p "$OUT"
+          ls -R artifacts | head -40
+          cp artifacts/shard-*/results-*.jsonl "$OUT"/
+          cp artifacts/dataset/dataset.csv "$OUT/dataset.csv"
+          webtrust bench --merge x --out "$OUT" ${{ inputs.readme == 'false' && '--no-readme' || '' }}
+      - name: Commit results
+        run: |
+          git config user.name "webtrust-benchmark"
+          git config user.email "webtrust-benchmark@users.noreply.github.com"
+          git add "$OUT" README.md
+          git commit -m "Benchmark results recovered from run ${{ inputs.run_id }} ($OUT)" || echo "no changes"
+          git pull --rebase origin main && git push
