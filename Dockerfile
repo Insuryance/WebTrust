@@ -10,6 +10,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN if [ "$RENDER" = "1" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/* && \
       pip install --no-cache-dir ".[web,render]" && python -m playwright install --with-deps chromium; \
     else \
       pip install --no-cache-dir ".[web]"; \
