@@ -62,7 +62,7 @@
  },
  "checker_thresholds": [
   1.5,
-  2,
+  2.5,
   4
  ]
 }

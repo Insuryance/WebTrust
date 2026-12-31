@@ -212,18 +212,35 @@ def band_index(p):
 
 
 def fit_checker(rows, w, groups):
-    """Checker thresholds that agree with the maker's band most often."""
+    """Checker thresholds: the most maker-checker agreement among settings that don't raise the
+    published false-alarm rate more than a point above the maker's own.
+
+    Agreement alone picked 1.5 / 2 / 4 on 2026-12-31, which counted two red groups as High risk.
+    Because a one-band disagreement publishes the riskier band, that pushed the holdout false-alarm
+    rate from 7.2% (maker alone) to 13.5%. The calibration run already showed it (4.5% -> 7.7%).
+    """
     maker = [band_index(prob(r, w, groups)) for r in rows]
+    neg = [i for i, r in enumerate(rows) if not r["label"]] or [0]
+    maker_fpr = sum(maker[i] >= 2 for i in neg) / len(neg)
+
+    def published(m, c):
+        gap = abs(m - c)
+        return m if gap == 0 else max(m, c) if gap == 1 else 1
+
     best = None
     for a in (1, 1.5, 2, 2.5):
         for b in (2, 2.5, 3, 3.5, 4, 4.5, 5):
             for c in (3, 4, 5, 6, 7, 8):
                 if not a < b < c:
                     continue
-                agree = sum(m == tick(r, w, groups, (a, b, c)) for r, m in zip(rows, maker)) / len(rows)
+                checker = [tick(r, w, groups, (a, b, c)) for r in rows]
+                fpr = sum(published(maker[i], checker[i]) >= 2 for i in neg) / len(neg)
+                if fpr > maker_fpr + 0.01:
+                    continue
+                agree = sum(m == k for m, k in zip(maker, checker)) / len(rows)
                 if best is None or agree > best[0]:
                     best = (agree, (a, b, c))
-    return best
+    return best or (0.0, (2.0, 4.5, 7.0))
 
 
 def main():
