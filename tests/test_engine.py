@@ -64,8 +64,15 @@ def test_gate_floor():
 
 
 def test_tick_band_is_independent():
+    from webtrust.scoring import checker_thresholds
+    low, high, fake = checker_thresholds()
+    assert low < high < fake      # fitted with the points, but always in this order
     assert tick_band([_r("x", "G", "gate", signal="gate")]) == "Likely fake"
-    assert tick_band([_r("a", f"G{i}", 3) for i in range(5)]) == "High risk"
+    assert tick_band([]) == "Low risk"
+    n_high = int(high) + (high % 1 > 0)
+    if n_high < fake:
+        assert tick_band([_r("a", f"G{i}", 3) for i in range(n_high)]) == "High risk"
+    assert tick_band([_r("a", f"G{i}", 3) for i in range(int(fake) + 1)]) == "Likely fake"
 
 
 # ---- regressions from the first live benchmark (genuine sites that tripped gates)

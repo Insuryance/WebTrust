@@ -73,7 +73,7 @@ jobs:
   scan:
     needs: dataset
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45      # healthy shards take 10-20 minutes; every site also has a 5-minute limit
     strategy:
       fail-fast: false
       matrix:
@@ -99,8 +99,10 @@ jobs:
           name: shard-${{ matrix.shard }}
           path: shard/results-${{ matrix.shard }}.jsonl
   report:
-    needs: scan
-    if: always() && needs.scan.result != 'cancelled'
+    needs: [dataset, scan]
+    # Run even when a shard timed out: merge whatever shards were uploaded. Skip only when the
+    # whole run was cancelled (a newer run replaced it).
+    if: ${{ !cancelled() && needs.dataset.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -118,7 +120,8 @@ jobs:
       - name: Combine the shards and summarise
         run: |
           mkdir -p "$OUT"
-          cp artifacts/shard-*/results-*.jsonl "$OUT"/
+          cp artifacts/shard-*/results-*.jsonl "$OUT"/ 2>/dev/null || true
+          ls "$OUT"/results-*.jsonl
           cp artifacts/dataset/dataset.csv "$OUT/dataset.csv"
           webtrust bench --merge x --out "$OUT" ${{ inputs.readme == 'false' && '--no-readme' || '' }}
       - name: Commit results

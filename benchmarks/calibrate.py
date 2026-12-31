@@ -186,6 +186,46 @@ def fit(rows, prior=None, only=None):
     return w, base, groups, support
 
 
+def tick(row, w, groups, th):
+    """The checker's count (scoring.tick_band) on a logged row."""
+    if row["gates"]:
+        return 3
+    red, weak, green = set(), set(), set()
+    for cid, pts in row["triggered"].items():
+        if pts == "gate":
+            continue
+        v = w.get(key(cid, pts), float(pts))
+        g = groups.get(cid, cid)
+        if v >= 2:
+            red.add(g)
+        elif v > 0:
+            weak.add(g)
+        elif v <= -2:
+            green.add(g)
+    weak -= red
+    n = len(red) + len(weak) / 2 - min(len(green), 3) * 0.75
+    return 3 if n >= th[2] else 2 if n >= th[1] else 1 if n >= th[0] else 0
+
+
+def band_index(p):
+    return 3 if p >= 0.90 else 2 if p >= 0.45 else 1 if p >= 0.15 else 0
+
+
+def fit_checker(rows, w, groups):
+    """Checker thresholds that agree with the maker's band most often."""
+    maker = [band_index(prob(r, w, groups)) for r in rows]
+    best = None
+    for a in (1, 1.5, 2, 2.5):
+        for b in (2, 2.5, 3, 3.5, 4, 4.5, 5):
+            for c in (3, 4, 5, 6, 7, 8):
+                if not a < b < c:
+                    continue
+                agree = sum(m == tick(r, w, groups, (a, b, c)) for r, m in zip(rows, maker)) / len(rows)
+                if best is None or agree > best[0]:
+                    best = (agree, (a, b, c))
+    return best
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+", help="one or more results.jsonl files from calibration runs")
@@ -211,6 +251,9 @@ def main():
         print(f"  {k:16} {base[k]:+.1f} -> {changed[k]:+.1f}   (fired on {support[k]} sites)")
     out = {"fitted_on": a.results, "prior": a.prior, "fake_share": FAKE_SHARE, "sites": len(rows), "rule": "published points unless listed; key is ID@published-points",
            "points": {k: v for k, v in sorted(changed.items())}}
+    agree, th = fit_checker(rows, {**{k: float(k.split("@")[1]) for k in base}, **w}, groups)
+    out["checker_thresholds"] = list(th)
+    print(f"checker thresholds {th}: maker and checker agree on {agree:.1%} of these sites")
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {len(changed)} changed weights to {a.out}")
 

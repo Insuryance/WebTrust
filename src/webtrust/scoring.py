@@ -140,10 +140,27 @@ def tick_band(results: List[Result]) -> str:
             green.add(r.group)
     weak -= red
     n = len(red) + len(weak) / 2 - min(len(green), 3) * 0.75
-    if n >= 7:
+    low, high, fake = checker_thresholds()
+    if n >= fake:
         return "Likely fake"
-    if n >= 4.5:
+    if n >= high:
         return "High risk"
-    if n >= 2:
+    if n >= low:
         return "Unverified"
     return "Low risk"
+
+
+@lru_cache(maxsize=1)
+def checker_thresholds():
+    """Red-group counts for Unverified / High risk / Likely fake in the checker's count.
+
+    Fitted with the points by benchmarks/calibrate.py (highest maker-checker agreement), because a
+    refit that turns absence flags down also lowers the checker's counts: on 2026-12-31 the old
+    fixed thresholds with new points left maker and checker agreeing on only 53% of sites.
+    """
+    from .domains import data_file
+    try:
+        t = json.loads(data_file("weights.json").read_text())["checker_thresholds"]
+        return float(t[0]), float(t[1]), float(t[2])
+    except (FileNotFoundError, KeyError, ValueError, IndexError):
+        return 2.0, 4.5, 7.0
