@@ -1,10 +1,8 @@
-import pytest
 
 from webtrust import iok
-from webtrust.checks.base import REGISTRY, catalog
+from webtrust.checks.base import REGISTRY, Result, catalog
 from webtrust.domains import brand_tokens_in, lookalike_of, parse_host, zip_state
 from webtrust.scoring import score, tick_band
-from webtrust.checks.base import Result
 
 
 def test_every_registered_check_is_in_the_catalog():
@@ -74,6 +72,7 @@ def test_tick_band_is_independent():
 
 def _page(html, url="https://shop.example-store.com/"):
     from datetime import date
+
     from webtrust.net import ReplayClient
     from webtrust.scanner import scan
     client = ReplayClient({url: {"profiles": {"desktop": {"status": 200, "text": html}}}})
@@ -144,6 +143,7 @@ def test_free_platform_page_is_judged_by_what_it_does():
 def test_catalog_ids_are_unique_in_the_file():
     # catalog() is keyed by id, so a duplicate would silently replace another check (U-R01 nearly did).
     import json
+
     from webtrust.domains import data_file
     ids = [c["id"] for c in json.loads(data_file("catalog.json").read_text())]
     assert len(ids) == len(set(ids))

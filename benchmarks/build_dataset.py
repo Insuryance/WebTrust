@@ -18,7 +18,6 @@ import argparse
 import csv
 import hashlib
 import io
-import json
 import random
 import re
 import sys
@@ -175,7 +174,7 @@ def main():
         by.setdefault(s, []).append((u, s))
     rng = random.Random(a.seed)
     fake = []
-    for s, lst in by.items():
+    for lst in by.values():
         rng.shuffle(lst)
         fake += lst[: a.fake * 3]
 

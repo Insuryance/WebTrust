@@ -5,7 +5,7 @@ import re
 from urllib.parse import urlparse
 
 from ..domains import brand_owning, parse_host, same_owner_name, site_name, tables
-from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
+from .base import GATE, Ctx, check, clear, hit, rx
 
 TEMPLATE = rx(r"\[(?:company|business|website|your)[ _]?(?:name|company|website)\]", r"\byour company (?:llc|inc|name)\b",
               r"\b(?:company|business) name here\b", r"\binsert (?:company|business) name\b",

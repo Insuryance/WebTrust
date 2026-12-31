@@ -1,6 +1,7 @@
 name: Accuracy benchmark
 # Scans a fresh set of live fake and genuine websites and commits the results to the README.
-# Manual runs can re-scan an existing dataset (calibration) or draw a held-out set that excludes earlier ones.
+# The scan is split across four runners (one big runner was shut down mid-run on 2026-12-28).
+# Manual runs can re-scan an existing dataset (calibration) or draw a held-out set.
 on:
   push:
     branches: [main]
@@ -17,17 +18,17 @@ on:
         description: "Re-scan this existing CSV instead of drawing a new set (leave empty for a fresh set)"
         default: ""
       exclude:
-        description: "Space-separated CSVs whose sites must not be drawn again (held-out runs)"
+        description: "Space-separated CSVs whose sites must not be drawn again"
         default: ""
       seed:
         description: "Sampling seed (empty = today's date)"
         default: ""
-      out:
-        description: "Results folder"
-        default: "benchmarks/results"
       split:
         description: "holdout, calibration or all (holdout and calibration are disjoint halves of every source)"
         default: "holdout"
+      out:
+        description: "Results folder"
+        default: "benchmarks/results"
       readme:
         description: "Refresh the accuracy block in README.md (true/false)"
         default: "true"
@@ -38,42 +39,90 @@ permissions:
 concurrency:
   group: benchmark
   cancel-in-progress: true
+env:
+  OUT: ${{ inputs.out || 'benchmarks/results' }}
+  WEBTRUST_RENDER: "1"
+  WEBTRUST_RENDER_SLOTS: "6"
 jobs:
-  bench:
+  dataset:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      OUT: ${{ inputs.out || 'benchmarks/results' }}
-      WEBTRUST_RENDER: "1"
-      WEBTRUST_RENDER_SLOTS: "8"
-      WEBTRUST_SPLIT: ${{ inputs.dataset == '' && (inputs.split || 'holdout') || '' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install WebTrust with the headless browser
-        run: |
-          pip install -e ".[render]"
-          python -m playwright install --with-deps chromium
+          cache: pip
+      - run: pip install -e .
       - name: Choose the labelled set of live sites
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$OUT"
           if [ -n "${{ inputs.dataset }}" ]; then
-            cp "${{ inputs.dataset }}" benchmarks/dataset.csv
+            cp "${{ inputs.dataset }}" dataset.csv
           else
             SEED="${{ inputs.seed }}"
             EXCL="${{ inputs.exclude }}"
             python benchmarks/build_dataset.py --fake ${{ inputs.fake || '250' }} --real ${{ inputs.real || '250' }} \
-              --split ${{ inputs.split || 'holdout' }} ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out benchmarks/dataset.csv
+              --split ${{ inputs.split || 'holdout' }} ${SEED:+--seed $SEED} ${EXCL:+--exclude $EXCL} --out dataset.csv
           fi
-      - name: Scan every site with maker and checker
-        run: webtrust bench benchmarks/dataset.csv --out "$OUT" --workers 24 ${{ inputs.readme == 'false' && '--no-readme' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataset
+          path: dataset.csv
+  scan:
+    needs: dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install WebTrust with the headless browser
+        run: |
+          pip install -e ".[render]"
+          python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+      - name: Scan this quarter of the sites with maker and checker
+        run: webtrust bench dataset.csv --out shard --workers 16 --shard ${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard/results-${{ matrix.shard }}.jsonl
+  report:
+    needs: scan
+    if: always() && needs.scan.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WEBTRUST_SPLIT: ${{ (inputs.dataset == '' || inputs.dataset == null) && (inputs.split || 'holdout') || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Combine the shards and summarise
+        run: |
+          mkdir -p "$OUT"
+          cp artifacts/shard-*/results-*.jsonl "$OUT"/
+          cp artifacts/dataset/dataset.csv "$OUT/dataset.csv"
+          webtrust bench --merge x --out "$OUT" ${{ inputs.readme == 'false' && '--no-readme' || '' }}
       - name: Commit results
         run: |
-          cp benchmarks/dataset.csv "$OUT/dataset.csv"
           git config user.name "webtrust-benchmark"
           git config user.email "webtrust-benchmark@users.noreply.github.com"
           git add "$OUT" README.md

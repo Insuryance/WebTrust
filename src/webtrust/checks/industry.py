@@ -496,7 +496,7 @@ def alarm_banner(c: Ctx):
     h = claims(c.text, rx(r"\b(?:your )?(?:computer|pc|device|windows|mac)\b.{0,40}\b(?:has been |is )?(?:locked|blocked|infected|compromised)\b",
                           r"\b(?:virus|trojan|spyware|pornographic spyware)\b.{0,40}\bdetected\b", r"\bdo not (?:restart|shut down|close)\b.{0,40}\b(?:computer|pc|this (?:page|window))\b"), 1)
     if h and c.f.phones:
-        return hit(GATE, quote(h) + f" with a number to call")
+        return hit(GATE, quote(h) + " with a number to call")
     return None if not h else hit(3, quote(h))
 
 

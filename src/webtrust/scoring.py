@@ -87,11 +87,11 @@ def score(results: List[Result], extra: Optional[List[dict]] = None, weights: Op
         elif v < 0:
             by_group_green.setdefault(r.group, []).append(r)
     reds, absorbed, greens = [], [], []
-    for g, rs in by_group_red.items():
+    for rs in by_group_red.values():
         rs.sort(key=lambda r: -val(r))
         reds.append(rs[0])
         absorbed.extend(rs[1:])
-    for g, rs in by_group_green.items():
+    for rs in by_group_green.values():
         rs.sort(key=val)
         greens.append(rs[0])
     red_sum = sum(val(r) for r in reds) + sum(e["points"] for e in extra if e["points"] > 0)

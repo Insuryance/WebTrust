@@ -5,7 +5,7 @@ import re
 from urllib.parse import urlparse
 
 from ..domains import parse_host
-from .base import GATE, Ctx, check, claims, clear, hit, quote, rx, unknown
+from .base import GATE, Ctx, check, claims, clear, hit, quote, rx
 
 URGENCY = rx(r"\bonly\s+\d+\s+(?:left|remaining|spots?|seats?|units?|items?)\b", r"\bhurry\b", r"\boffer\s+(?:ends|expires)\b",
              r"\bact\s+(?:now|fast)\b", r"\btoday\s+only\b", r"\blast\s+chance\b", r"\bexpires?\s+in\s+\d+\s+(?:minutes|hours)\b",

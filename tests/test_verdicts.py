@@ -1,4 +1,3 @@
-from webtrust.scoring import BAND_INDEX
 
 
 def ids(v):

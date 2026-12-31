@@ -2328,5 +2328,15 @@
   "how": "alert, confirm or prompt dialogs as soon as the page opens.",
   "signal": "contradiction",
   "points": "+2"
+ },
+ {
+  "id": "U-I15",
+  "group": "Impersonation & kits",
+  "scope": "universal",
+  "method": "Image",
+  "check": "Wears a watched brand's icon",
+  "how": "The page's favicon matches a watched brand's own icon (fetched live from the brand's domain) by perceptual hash, on a site the brand doesn't own. Gate when the page also takes secrets, names the brand, is under a year old or is on a free host.",
+  "signal": "gate",
+  "points": "Gate, or +3"
  }
 ]

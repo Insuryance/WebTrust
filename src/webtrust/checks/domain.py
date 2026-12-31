@@ -5,8 +5,19 @@ import re
 from datetime import date
 from urllib.parse import urlparse
 
-from ..domains import same_owner_name, brand_owning, brand_sibling, brand_tokens_in, machine_made, site_name, decode_idna, lookalike_of, parse_host, scripts_in, tables
-from ..extract import similarity
+from ..domains import (
+    brand_owning,
+    brand_sibling,
+    brand_tokens_in,
+    decode_idna,
+    lookalike_of,
+    machine_made,
+    parse_host,
+    same_owner_name,
+    scripts_in,
+    site_name,
+    tables,
+)
 from .base import GATE, Ctx, check, claims, clear, hit, rx, unknown
 
 TRUST_WORDS = ("secure", "verify", "verification", "official", "support", "login", "signin", "refund", "claim",
@@ -327,7 +338,9 @@ def script_redirect(c: Ctx):
     targets = [m.group(1)] if m else []
     targets += re.findall(r"(?:window\.|document\.|top\.)?location(?:\.href)?\s*=\s*['\"](https?://[^'\"]+)", c.f.inline_js)[:3]
     targets += re.findall(r"location\.(?:replace|assign)\(\s*['\"](https?://[^'\"]+)", c.f.inline_js)[:3]
-    away = [t for t in targets if t.startswith("http") and parse_host(urlparse(t).hostname or "").site != c.host.site]
+    away = [t for t in targets if t.startswith("http") and parse_host(urlparse(t).hostname or "").site != c.host.site
+            # a project page sending visitors to its own domain (me.github.io -> me.dev) is not a redirect away
+            and not same_owner_name(site_name(parse_host(urlparse(t).hostname or "")), site_name(c.host))]
     return hit(2, f"sends visitors to {urlparse(away[0]).hostname}") if away else clear()
 
 

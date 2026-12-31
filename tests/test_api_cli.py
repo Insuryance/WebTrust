@@ -24,6 +24,7 @@ def test_ssrf_guard():
 
 def test_api():
     from fastapi.testclient import TestClient
+
     from webtrust.api import app
     c = TestClient(app)
     assert c.get("/api/health").json()["status"] == "ok"

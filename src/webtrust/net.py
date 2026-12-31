@@ -8,6 +8,7 @@ snapshot, ``RecordingClient`` wraps a live client and saves what it saw.
 """
 from __future__ import annotations
 
+import base64
 import ipaddress
 import json
 import socket
@@ -52,6 +53,7 @@ class Response:
     headers: Dict[str, str] = field(default_factory=dict)
     redirects: List[str] = field(default_factory=list)  # every URL visited, in order
     elapsed: float = 0.0
+    body: bytes = b""             # raw bytes, kept only for images (accept="image/*")
 
     @property
     def ok(self) -> bool:
@@ -118,9 +120,12 @@ class LiveClient:
                 continue
             body = r.raw.read(max_bytes, decode_content=True) or b""
             r.close()
-            enc = r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1" else (r.apparent_encoding if len(body) < 400_000 else "utf-8")
-            text = body.decode(enc or "utf-8", errors="replace")
+            image = accept.startswith("image")
+            enc = None if image else (r.encoding if r.encoding and r.encoding.lower() != "iso-8859-1"
+                                      else (r.apparent_encoding if len(body) < 400_000 else "utf-8"))
+            text = "" if image else body.decode(enc or "utf-8", errors="replace")
             return Response(url=url, status=r.status_code, text=text, headers={k.lower(): v for k, v in r.headers.items()},
+                            body=body if accept.startswith("image") else b"",
                             redirects=visited, elapsed=time.time() - start)
         return None
 
@@ -184,8 +189,9 @@ class ReplayClient:
                 url = urljoin(url, body["redirect"])
                 visited.append(url)
                 continue
+            raw = base64.b64decode(body["b64"]) if body.get("b64") else b""
             return Response(url=url, status=body.get("status", 200), text=body.get("text", ""),
-                            headers={k.lower(): v for k, v in body.get("headers", {}).items()}, redirects=visited)
+                            headers={k.lower(): v for k, v in body.get("headers", {}).items()}, redirects=visited, body=raw)
         return None
 
     def dns(self, name: str, rtype: str) -> Optional[List[str]]:
@@ -211,6 +217,8 @@ class RecordingClient:
                 self.routes.setdefault(a, {"profiles": {}})["profiles"][profile] = {"redirect": b}
             entry = self.routes.setdefault(r.url, {"profiles": {}})
             entry["profiles"][profile] = {"status": r.status, "text": r.text, "headers": r.headers}
+            if r.body:
+                entry["profiles"][profile]["b64"] = base64.b64encode(r.body).decode()
         return r
 
     def dns(self, name, rtype):

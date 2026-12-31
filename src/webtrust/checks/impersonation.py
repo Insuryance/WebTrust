@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 from typing import List, Optional
-from urllib.parse import urlparse
 
 from .. import iok
 from ..domains import brand_owning, brand_sibling, brand_tokens_in, brands, data_file, lookalike_of, parse_host
@@ -144,7 +143,10 @@ def iok_rules(c: Ctx):
     matched = iok.match(fields)
     # Kit fingerprints and named campaigns are proof; technique rules (a captcha, a site-copier
     # comment, a website builder) also appear on ordinary sites, so they only add weight.
-    kits = [r for r in matched if iok.is_fingerprint(r)]
+    # Exfiltration rules flag where form data goes (Telegram, formspree...). Plenty of personal sites
+    # post a contact form to formspree; it is proof only when the page asks for secrets.
+    secrets = c.takes_secrets()
+    kits = [r for r in matched if iok.is_fingerprint(r) and (secrets or not iok.is_exfiltration(r))]
     if kits:
         r = kits[0]
         return hit(GATE, f"matches IOK rule \"{r.title}\"" + (f" and {len(kits) - 1} more" if len(kits) > 1 else ""),
@@ -202,3 +204,19 @@ def allowlisted(c: Ctx):
     if c.host.registrable in c.allowlist or c.host.site in c.allowlist:
         return hit(-3, f"{c.host.registrable} is on your verified allowlist")
     return None
+
+
+@check("U-I15")
+def brand_icon(c: Ctx):
+    """The page's favicon is a watched brand's icon (visual.py), on a site the brand doesn't own."""
+    if not c.cap.icon:
+        return None
+    m = c.cap.lookups.get("icon_match")
+    if not m:
+        return clear(f"icon doesn't match any of {len(brands())} watched brands")
+    if _allowed(c):
+        return clear(f"uses its own {m['brand']} icon")
+    why = f"uses {m['brand']}'s icon ({m['bits']} of 128 hash bits differ) on a site {m['brand']} doesn't own"
+    if c.takes_secrets() or brand_intent(c) or c.young() or c.host.shared_platform:
+        return hit(GATE, why)
+    return hit(3, why)

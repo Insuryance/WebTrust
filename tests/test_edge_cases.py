@@ -2,7 +2,6 @@
 
 Each case is a small offline site served by ReplayClient, so the suite needs no network.
 """
-import os
 import threading
 from datetime import date
 from functools import partial
@@ -103,8 +102,8 @@ def test_wordpress_login_is_not_a_system_folder_page():
 def test_old_domain_does_not_vouch_for_a_planted_page():
     from webtrust.checks.base import Ctx
     from webtrust.checks.domain import domain_age
-    from webtrust.extract import extract
     from webtrust.domains import parse_host
+    from webtrust.extract import extract
     url = "https://ridgewayplumbing.com/wp-content/uploads/2024/ms/index.html"
     cap = capture(url, ReplayClient(site(**{"https://ridgewayplumbing.com/": PLUMBER, url: MS_LOGIN})), protocols=False, probes=False)
     cap.rdap = {"created": "2009-04-01"}
@@ -232,3 +231,108 @@ def test_month_abbreviation_is_not_lending():
     from webtrust.checks.industry import detect_verticals
     assert "lending" not in detect_verticals("Updated Apr 3. Launched Apr 2026. Webinar Apr 20. Commission payouts for carriers.")
     assert "lending" in detect_verticals("Personal loans from 6.9% APR. Check your rate. Loans up to $50k. Low APR.")
+
+
+# ---- personal and project sites (December's GitHub Pages false alarms)
+
+PROJECT = ("<html><head><title>tinygrad notes</title></head><body><h1>Notes on autograd</h1>"
+           "<p>Small experiments with automatic differentiation, written up as I go.</p>"
+           '<form action="https://formspree.io/f/abc" method="post"><input name=\'email\'><textarea name=\'msg\'></textarea></form>'
+           "<script>location.href='https://tinygradnotes.dev/'</script></body></html>")
+
+
+def test_a_project_page_is_not_asked_for_a_business_identity():
+    url = "https://tinygradnotes.github.io/"
+    res = run(url, site(**{url: PROJECT}))
+    for cid in ("U-L01", "U-A01", "U-A10", "U-P01"):
+        assert res[cid].triggered is False, cid
+
+
+def test_the_same_page_selling_something_is():
+    url = "https://tinygradnotes.github.io/"
+    res = run(url, site(**{url: PROJECT.replace("Notes on autograd", "Course: $49. Buy now")}))
+    assert res["U-L01"].triggered and res["U-A10"].triggered
+
+
+def test_formspree_contact_form_is_not_exfiltration_proof():
+    url = "https://tinygradnotes.github.io/"
+    assert not run(url, site(**{url: PROJECT}))["U-I07"].is_gate
+
+
+def test_redirect_to_the_owners_own_domain():
+    url = "https://tinygradnotes.github.io/"
+    assert not run(url, site(**{url: PROJECT}))["U-T08"].triggered
+
+
+# ---- a brand's icon on someone else's page (visual.py)
+
+def _icon(seed, size=64):
+    import base64 as b64
+    import io as _io
+    import random as _r
+
+    from PIL import Image, ImageDraw
+    rnd = _r.Random(seed)
+    im = Image.new("RGB", (size, size), "white")
+    d = ImageDraw.Draw(im)
+    for _ in range(9):
+        x, y = rnd.randrange(size), rnd.randrange(size)
+        d.ellipse([x, y, x + rnd.randrange(8, size // 2), y + rnd.randrange(8, size // 2)],
+                  fill=(rnd.randrange(256), rnd.randrange(256), rnd.randrange(256)))
+    buf = _io.BytesIO()
+    im.save(buf, "PNG")
+    return b64.b64encode(buf.getvalue()).decode(), buf.getvalue()
+
+
+def _with_brand_cache(tmp_path, monkeypatch, brand_png):
+    import json as _json
+    import time as _time
+
+    from webtrust import visual
+    monkeypatch.setenv("WEBTRUST_HOME", str(tmp_path))
+    ref = visual.hashes(brand_png)
+    (tmp_path / "brand-icons.json").write_text(_json.dumps({"fetched": _time.time(), "brands": {"PayPal": [ref]}}))
+    monkeypatch.setattr(visual, "_refs", None)
+
+
+def test_a_copied_brand_icon_on_a_login_page_is_a_gate(tmp_path, monkeypatch):
+    import base64 as b64
+    import io as _io
+
+    from PIL import Image
+    b64png, raw = _icon(1)
+    _with_brand_cache(tmp_path, monkeypatch, raw)
+    # the kit's copy is resized and re-encoded, as kits often do
+    im = Image.open(_io.BytesIO(raw)).resize((48, 48))
+    buf = _io.BytesIO()
+    im.save(buf, "PNG")
+    url = "https://secure-account-help.example.top/"
+    routes = {url: {"text": '<html><head><link rel="icon" href="/i.png"></head><body><form><input name=email>'
+                            '<input type=password name=pw></form></body></html>'},
+              "https://secure-account-help.example.top/i.png": {"b64": b64.b64encode(buf.getvalue()).decode()}}
+    res = run(url, routes)
+    assert res["U-I15"].is_gate, res["U-I15"].evidence
+
+
+def test_an_unrelated_icon_does_not_match(tmp_path, monkeypatch):
+    _, brand = _icon(1)
+    other, _ = _icon(2)
+    _with_brand_cache(tmp_path, monkeypatch, brand)
+    url = "https://ridgewayplumbing.com/"
+    routes = {url: {"text": PLUMBER.replace("<head>", '<head><link rel="icon" href="/i.png">')},
+              "https://ridgewayplumbing.com/i.png": {"b64": other}}
+    assert run(url, routes)["U-I15"].triggered is False
+
+
+def test_flat_icons_are_never_compared(tmp_path, monkeypatch):
+    import base64 as b64
+    import io as _io
+
+    from PIL import Image
+    buf = _io.BytesIO()
+    Image.new("RGB", (32, 32), (20, 90, 200)).save(buf, "PNG")
+    _with_brand_cache(tmp_path, monkeypatch, buf.getvalue())
+    url = "https://bluesquare.example.com/"
+    routes = {url: {"text": '<html><head><link rel="icon" href="/i.png"></head><body>hi</body></html>'},
+              "https://bluesquare.example.com/i.png": {"b64": b64.b64encode(buf.getvalue()).decode()}}
+    assert run(url, routes)["U-I15"].triggered is False

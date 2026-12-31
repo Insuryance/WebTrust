@@ -39,6 +39,10 @@ def is_fingerprint(rule: "Rule") -> bool:
     return any(t.split(".")[0] in FINGERPRINT_TAGS for t in rule.tags)
 
 
+def is_exfiltration(rule: "Rule") -> bool:
+    return any(t.split(".")[0] == "exfiltration" for t in rule.tags)
+
+
 @lru_cache(maxsize=1)
 def rules() -> List[Rule]:
     out = []

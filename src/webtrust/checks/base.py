@@ -20,6 +20,13 @@ from ..domains import Host, data_file
 from ..extract import Facts
 
 GATE = "gate"
+COMMERCE = re.compile(r"\b(?:checkout|add to (?:cart|bag|basket)|shopping (?:cart|bag)|pay now|buy now|order now|place (?:an |your )?order|"
+                      r"deposit|withdraw(?:al)?|subscribe now|subscription plans?|pricing|investment plans?|invest now|apply now|"
+                      r"donate|book now|book a (?:demo|call|consultation)|get a (?:free )?quote|free trial|contact sales|"
+                      r"hire us|our services|request a quote|claim (?:your|now)|airdrop|shipping)\b", re.I)
+PRICE = re.compile(r"(?:[$£€₹]\s?\d[\d,]*(?:\.\d\d)?|\b\d[\d,]*(?:\.\d\d)?\s?(?:usd|dollars)\b)", re.I)
+# Checks that ask "who is the business behind this?"; they are skipped for sites that sell nothing.
+BUSINESS_IDENTITY = {"U-L01", "U-A01", "U-A10", "U-P01", "U-D20", "U-C16"}
 WALLET_JS = re.compile(r"eth_requestAccounts|wallet_requestPermissions|web3modal|walletconnect", re.I)
 Points = Union[float, str]
 
@@ -103,6 +110,17 @@ class Ctx:
         from .impersonation import crp
         return bool(crp(self)) or bool(WALLET_JS.search(self.f.all_js))
 
+    def acts_commercially(self) -> bool:
+        """Sells, takes money, collects secrets, claims to be a company, or falls in an industry pack.
+
+        Business-identity checks (legal name, address, named people, a way to call) only make sense
+        for sites like that. Personal pages and open-source project sites have none of them and
+        were 11-22% of false alarms in December's runs.
+        """
+        if self.takes_secrets() or self.verticals or self.f.processors or self.f.legal_names:
+            return True
+        return bool(COMMERCE.search(self.f.text[:200_000])) or bool(PRICE.search(self.f.text[:200_000]))
+
     def page_cite(self) -> List[str]:
         return [f"page:{u}" for u in list(self.cap.pages)[:1]]
 
@@ -181,7 +199,10 @@ def run_checks(ctx: Ctx, needs: Set[str]) -> List[Result]:
         if ctx.host.shared_platform and describes_platform(cid):
             continue
         try:
-            r = d.fn(ctx)
+            if cid in BUSINESS_IDENTITY and ctx.f.reachable and not ctx.acts_commercially():
+                r = clear("doesn't sell, take payment or collect personal data, so a business identity isn't expected")
+            else:
+                r = d.fn(ctx)
         except Exception as exc:  # one broken check never breaks a scan
             r = unknown(f"check error: {exc.__class__.__name__}")
         if r is None:

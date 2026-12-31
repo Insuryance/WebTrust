@@ -76,7 +76,7 @@ def api_scan(body: ScanIn, request: Request):
     try:
         v = assess(body.url, answers=body.answers or None, checker=body.checker)
     except ValueError as exc:
-        raise HTTPException(400, str(exc))
+        raise HTTPException(400, str(exc)) from exc
     return v.to_dict(evidence=True)
 
 

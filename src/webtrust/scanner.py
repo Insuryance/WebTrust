@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 from . import checks  # noqa: F401  (registers every check)
 from .capture import Capture, capture, normalize_url
-from .checks.base import Ctx, Result, hit, run_checks, catalog
+from .checks.base import Ctx, Result, hit, run_checks
 from .checks.industry import detect_verticals
 from .customer import contributions
 from .domains import parse_host
@@ -33,7 +33,6 @@ class ScanResult:
 
 
 def unreachable_result(cap: Capture) -> Result:
-    meta = catalog()["U-C19"]
     r = hit(0, "; ".join(cap.errors[:2]) or "site did not load")
     r.id, r.group, r.check, r.method, r.signal = "unreachable", "Site", "Website could not be loaded", "HTML", "missing"
     return r

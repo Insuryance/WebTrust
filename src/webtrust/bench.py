@@ -15,7 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 from .checks.base import catalog
 from .makerchecker import assess, rules_version
@@ -217,24 +217,51 @@ def update_readme(md: str, readme: Path = Path("README.md")) -> None:
 
 
 def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, checker: bool = True, max_pages: int = 3,
-        readme: bool = True) -> int:
+        readme: bool = True, shard: str = None) -> int:
+    """Scan every labelled site. With shard="i/n", scan only every n-th site starting at i and write
+    results-<i>.jsonl without a summary; `merge` combines the shards. Several small runners finish
+    faster and survive what one big runner didn't (the 2026-12-28 run was shut down after 66 min)."""
     rows = []
     with open(csv_path, newline="") as f:
         for r in csv.DictReader(f):
             rows.append({"url": r["url"], "label": int(r["label"]), "source": r.get("source", "")})
     if limit:
         rows = rows[:limit]
+    name = "results.jsonl"
+    if shard:
+        i, n = (int(x) for x in shard.split("/"))
+        rows = rows[i::n]
+        name = f"results-{i}.jsonl"
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     done = []
-    with ThreadPoolExecutor(workers) as ex, open(out / "results.jsonl", "w") as fh:
+    with ThreadPoolExecutor(workers) as ex, open(out / name, "w") as fh:
         futs = [ex.submit(_one, r, checker, max_pages) for r in rows]
-        for i, fu in enumerate(as_completed(futs), 1):
+        for k, fu in enumerate(as_completed(futs), 1):
             res = fu.result()
             done.append(res)
             fh.write(json.dumps(res) + "\n")
-            if i % 25 == 0:
-                print(f"{i}/{len(rows)} scanned", file=sys.stderr)
+            fh.flush()                      # a runner that dies still leaves what it scanned
+            if k % 25 == 0:
+                print(f"{k}/{len(rows)} scanned", file=sys.stderr)
+    if shard:
+        print(f"shard {shard}: {len(done)} sites -> {out / name}")
+        return 0
+    return report(done, out, readme)
+
+
+def merge(out_dir: str, readme: bool = True) -> int:
+    """Combine results-*.jsonl shards in out_dir into results.jsonl and the summary."""
+    out = Path(out_dir)
+    done = []
+    for f in sorted(out.glob("results-*.jsonl")):
+        done += [json.loads(line) for line in f.read_text().splitlines() if line.strip()]
+        f.unlink()
+    (out / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in done))
+    return report(done, out, readme)
+
+
+def report(done: List[dict], out: Path, readme: bool) -> int:
     result = summarise(done, out)
     if readme:
         update_readme(markdown(result))

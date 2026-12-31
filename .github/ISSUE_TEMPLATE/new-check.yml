@@ -1,0 +1,16 @@
+name: Idea for a check
+description: A sign of a fake site that WebTrust doesn't look for yet
+labels: ["check-idea"]
+body:
+  - type: textarea
+    id: sign
+    attributes:
+      label: The sign
+      description: What a person (or a script) could see on a fake site.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Defanged links to sites that show it (hxxps://example[.]com), and genuine sites that might also show it.

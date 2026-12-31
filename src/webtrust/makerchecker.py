@@ -16,11 +16,10 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from pathlib import Path
-import json
 import time
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
@@ -151,6 +150,7 @@ def assess(url: str, client=None, now: Optional[date] = None, answers: Optional[
             from .extract import extract
             tf = extract(third)
             from urllib.parse import urlparse
+
             from .domains import parse_host
             third_site = parse_host(urlparse(third.final_url or url).hostname or "").site
             third_sim = similarity(maker.facts.home_text, tf.home_text) if tf.reachable else 0.0

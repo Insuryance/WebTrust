@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebTrust</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <p class="site" id="site">…</p>
+    <button id="check" type="button">Check this site</button>
+  </header>
+  <section id="result" hidden>
+    <p class="band" id="band"></p>
+    <p class="score" id="score"></p>
+    <h2 id="why-h">Why</h2>
+    <ul id="why"></ul>
+    <a id="full" href="#" target="_blank" rel="noopener">Open the full report</a>
+  </section>
+  <p class="msg" id="msg" role="status"></p>
+  <details>
+    <summary>Settings</summary>
+    <label for="server">WebTrust address</label>
+    <input id="server" type="url" spellcheck="false">
+    <p class="hint">Start it with <code>webtrust serve</code>. Scans run on your computer.</p>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

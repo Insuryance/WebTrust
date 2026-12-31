@@ -1,0 +1,29 @@
+name: Wrong verdict
+description: A genuine site flagged, or a fake one cleared
+labels: ["wrong-verdict"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Website
+      description: The link you checked. For a live phishing page, write it as hxxps://example[.]com so nobody clicks it.
+    validations:
+      required: true
+  - type: dropdown
+    id: truth
+    attributes:
+      label: What it really is
+      options: ["Genuine, but flagged", "Fake, but not flagged"]
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: WebTrust output
+      description: Paste the output of `webtrust scan <url> -f text` (or the JSON).
+      render: text
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you know?
+      description: For a genuine site, who runs it. For a fake, where it was reported (OpenPhish, a scam text, a news story).
