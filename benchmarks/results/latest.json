@@ -1,604 +1,511 @@
 {
- "date": "2026-12-21",
- "rules_version": "2.1.0+ce383e22",
+ "date": "2026-12-31",
+ "rules_version": "2.2.0+aaf1d7da",
  "split": "holdout",
  "n_total": 500,
- "n_scanned": 495,
- "n_unreachable": 5,
- "n_fake": 248,
- "n_real": 247,
+ "n_scanned": 467,
+ "n_unreachable": 33,
+ "n_fake": 230,
+ "n_real": 237,
  "metrics": {
-  "tp": 221,
-  "fn": 27,
-  "fp": 26,
-  "tn": 221,
-  "accuracy": 0.8929292929292929,
-  "precision": 0.8947368421052632,
-  "recall": 0.8911290322580645,
-  "f1": 0.8929292929292929,
-  "fpr": 0.10526315789473684,
-  "auc": 0.9004179182447434
+  "tp": 185,
+  "fn": 45,
+  "fp": 32,
+  "tn": 205,
+  "accuracy": 0.8351177730192719,
+  "precision": 0.8525345622119815,
+  "recall": 0.8043478260869565,
+  "f1": 0.8277404921700224,
+  "fpr": 0.1350210970464135,
+  "auc": 0.9261603375527426
  },
  "maker_only": {
-  "tp": 220,
-  "fn": 28,
-  "fp": 25,
-  "tn": 222,
-  "accuracy": 0.8929292929292929,
-  "precision": 0.8979591836734694,
-  "recall": 0.8870967741935484,
-  "f1": 0.8924949290060852,
-  "fpr": 0.10121457489878542
+  "tp": 179,
+  "fn": 51,
+  "fp": 17,
+  "tn": 220,
+  "accuracy": 0.854389721627409,
+  "precision": 0.9132653061224489,
+  "recall": 0.7782608695652173,
+  "f1": 0.8403755868544601,
+  "fpr": 0.07172995780590717
  },
  "flag_at_unverified": {
-  "tp": 240,
-  "fn": 8,
-  "fp": 89,
-  "tn": 158,
-  "accuracy": 0.804040404040404,
-  "precision": 0.729483282674772,
-  "recall": 0.967741935483871,
-  "f1": 0.8318890814558059,
-  "fpr": 0.3603238866396761
+  "tp": 195,
+  "fn": 35,
+  "fp": 46,
+  "tn": 191,
+  "accuracy": 0.8265524625267666,
+  "precision": 0.8091286307053942,
+  "recall": 0.8478260869565217,
+  "f1": 0.8280254777070064,
+  "fpr": 0.1940928270042194
  },
  "learned_cv": {
-  "tp": 221,
-  "fn": 27,
-  "fp": 32,
-  "tn": 215,
-  "accuracy": 0.8808080808080808,
-  "precision": 0.8735177865612648,
-  "recall": 0.8911290322580645,
-  "f1": 0.8822355289421159,
-  "fpr": 0.12955465587044535,
-  "auc": 0.9447972443515738
+  "tp": 200,
+  "fn": 30,
+  "fp": 24,
+  "tn": 213,
+  "accuracy": 0.8843683083511777,
+  "precision": 0.8928571428571429,
+  "recall": 0.8695652173913043,
+  "f1": 0.8810572687224669,
+  "fpr": 0.10126582278481013,
+  "auc": 0.947642634379013
  },
  "maker_checker": {
-  "agreed": 0.5373737373737374,
-  "riskier": 0.46060606060606063,
-  "under_review": 0.00202020202020202,
-  "auto_accuracy": 0.8927125506072875,
-  "gates_downgraded": 0,
-  "cloaking_found": 10
+  "agreed": 0.728051391862955,
+  "riskier": 0.25481798715203424,
+  "under_review": 0.017130620985010708,
+  "auto_accuracy": 0.8344226579520697,
+  "gates_downgraded": 6,
+  "cloaking_found": 15
  },
  "by_source": [
   {
    "source": "github pages",
    "label": 0,
-   "n": 36,
-   "flag_rate": 0.2222222222222222
+   "n": 25,
+   "flag_rate": 0.2
   },
   {
    "source": "openphish",
    "label": 1,
-   "n": 26,
-   "flag_rate": 0.8461538461538461
+   "n": 63,
+   "flag_rate": 0.9523809523809523
   },
   {
    "source": "phishing.database",
    "label": 1,
    "n": 15,
-   "flag_rate": 0.26666666666666666
+   "flag_rate": 0.6
   },
   {
    "source": "scamsniffer",
    "label": 1,
-   "n": 207,
-   "flag_rate": 0.9420289855072463
+   "n": 152,
+   "flag_rate": 0.7631578947368421
   },
   {
    "source": "tranco 1,001-50,000",
    "label": 0,
-   "n": 84,
-   "flag_rate": 0.047619047619047616
+   "n": 82,
+   "flag_rate": 0.15853658536585366
   },
   {
    "source": "tranco 1-1,000",
    "label": 0,
-   "n": 33,
-   "flag_rate": 0.06060606060606061
+   "n": 41,
+   "flag_rate": 0.04878048780487805
   },
   {
    "source": "tranco 50,001-500,000",
    "label": 0,
-   "n": 94,
-   "flag_rate": 0.1276595744680851
+   "n": 89,
+   "flag_rate": 0.1348314606741573
   }
  ],
  "top_checks": [
   {
-   "id": "U-D12",
-   "check": "No mail exchange record",
-   "fake_rate": 0.7540322580645161,
-   "real_rate": 0.21052631578947367,
-   "lift": 0.5435059422750425
-  },
-  {
-   "id": "U-D05",
-   "check": "Abused top-level domain",
-   "fake_rate": 0.5120967741935484,
-   "real_rate": 0.016194331983805668,
-   "lift": 0.4959024422097427
-  },
-  {
-   "id": "U-A10",
-   "check": "Contact form only",
-   "fake_rate": 0.9395161290322581,
-   "real_rate": 0.5303643724696356,
-   "lift": 0.4091517565626225
-  },
-  {
-   "id": "U-D01",
-   "check": "Domain age",
-   "fake_rate": 0.3064516129032258,
-   "real_rate": 0.7044534412955465,
-   "lift": -0.39800182839232073
-  },
-  {
-   "id": "U-T05",
-   "check": "Security headers",
-   "fake_rate": 0.0846774193548387,
-   "real_rate": 0.44534412955465585,
-   "lift": -0.36066671019981716
-  },
-  {
    "id": "U-D02",
    "check": "Short registration term on a new domain",
-   "fake_rate": 0.25806451612903225,
-   "real_rate": 0.044534412955465584,
-   "lift": 0.21353010317356666
+   "fake_rate": 0.5043478260869565,
+   "real_rate": 0.05063291139240506,
+   "lift": 0.45371491469455144
   },
   {
-   "id": "U-P01",
-   "check": "Named leadership",
-   "fake_rate": 0.967741935483871,
-   "real_rate": 0.7611336032388664,
-   "lift": 0.20660833224500463
+   "id": "U-D12",
+   "check": "No mail exchange record",
+   "fake_rate": 0.6391304347826087,
+   "real_rate": 0.19831223628691982,
+   "lift": 0.4408181984956888
   },
   {
    "id": "U-L01",
    "check": "Legal entity name",
-   "fake_rate": 0.9354838709677419,
-   "real_rate": 0.7408906882591093,
-   "lift": 0.19459318270863257
+   "fake_rate": 0.6782608695652174,
+   "real_rate": 0.25316455696202533,
+   "lift": 0.42509631260319203
   },
   {
-   "id": "U-I09",
-   "check": "Client-side visitor screening",
-   "fake_rate": 0.012096774193548387,
-   "real_rate": 0.09716599190283401,
-   "lift": -0.08506921770928562
+   "id": "U-D05",
+   "check": "Abused top-level domain",
+   "fake_rate": 0.4260869565217391,
+   "real_rate": 0.016877637130801686,
+   "lift": 0.4092093193909374
+  },
+  {
+   "id": "U-T05",
+   "check": "Security headers",
+   "fake_rate": 0.06956521739130435,
+   "real_rate": 0.4388185654008439,
+   "lift": -0.3692533480095396
+  },
+  {
+   "id": "U-H05",
+   "check": "Last-Modified headers",
+   "fake_rate": 0.3695652173913043,
+   "real_rate": 0.008438818565400843,
+   "lift": 0.36112639882590347
+  },
+  {
+   "id": "U-A10",
+   "check": "Contact form only",
+   "fake_rate": 0.7521739130434782,
+   "real_rate": 0.4092827004219409,
+   "lift": 0.3428912126215373
+  },
+  {
+   "id": "U-D21",
+   "check": "Random-looking domain name",
+   "fake_rate": 0.3347826086956522,
+   "real_rate": 0.0379746835443038,
+   "lift": 0.2968079251513484
+  },
+  {
+   "id": "U-C12",
+   "check": "Non-US locale",
+   "fake_rate": 0.5173913043478261,
+   "real_rate": 0.24050632911392406,
+   "lift": 0.27688497523390204
+  },
+  {
+   "id": "U-D01",
+   "check": "Domain age",
+   "fake_rate": 0.5739130434782609,
+   "real_rate": 0.7763713080168776,
+   "lift": -0.2024582645386167
+  },
+  {
+   "id": "U-D10",
+   "check": "Free platform subdomain for a \"company\"",
+   "fake_rate": 0.2,
+   "real_rate": 0.004219409282700422,
+   "lift": 0.19578059071729959
+  },
+  {
+   "id": "U-I01",
+   "check": "Brand shown vs domain",
+   "fake_rate": 0.17391304347826086,
+   "real_rate": 0.02109704641350211,
+   "lift": 0.15281599706475876
+  },
+  {
+   "id": "U-D08",
+   "check": "Brand name inside an unrelated domain",
+   "fake_rate": 0.13478260869565217,
+   "real_rate": 0.008438818565400843,
+   "lift": 0.12634379013025132
   },
   {
    "id": "U-T03",
    "check": "Organisation named in the certificate",
    "fake_rate": 0.0,
-   "real_rate": 0.0728744939271255,
-   "lift": -0.0728744939271255
+   "real_rate": 0.09282700421940929,
+   "lift": -0.09282700421940929
   },
   {
-   "id": "U-H05",
-   "check": "Last-Modified headers",
-   "fake_rate": 0.08064516129032258,
-   "real_rate": 0.012145748987854251,
-   "lift": 0.06849941230246832
-  },
-  {
-   "id": "U-B08",
-   "check": "Right-click and devtools blocking",
-   "fake_rate": 0.024193548387096774,
-   "real_rate": 0.08906882591093117,
-   "lift": -0.0648752775238344
-  },
-  {
-   "id": "U-I01",
-   "check": "Brand shown vs domain",
-   "fake_rate": 0.06451612903225806,
-   "real_rate": 0.0,
-   "lift": 0.06451612903225806
-  },
-  {
-   "id": "U-L04",
-   "check": "Canonical and social tags point elsewhere",
-   "fake_rate": 0.09274193548387097,
-   "real_rate": 0.02834008097165992,
-   "lift": 0.06440185451221105
-  },
-  {
-   "id": "U-I02",
-   "check": "Page built to collect credentials or payment",
-   "fake_rate": 0.016129032258064516,
-   "real_rate": 0.07692307692307693,
-   "lift": -0.06079404466501241
-  },
-  {
-   "id": "U-D14",
-   "check": "Enforced DMARC policy",
-   "fake_rate": 0.008064516129032258,
-   "real_rate": 0.06882591093117409,
-   "lift": -0.06076139480214183
-  },
-  {
-   "id": "U-D10",
-   "check": "Free platform subdomain for a \"company\"",
-   "fake_rate": 0.06048387096774194,
-   "real_rate": 0.0,
-   "lift": 0.06048387096774194
-  },
-  {
-   "id": "U-D18",
-   "check": "CAA record",
-   "fake_rate": 0.0,
-   "real_rate": 0.044534412955465584,
-   "lift": -0.044534412955465584
-  },
-  {
-   "id": "U-B18",
-   "check": "Wallet connection prompt",
-   "fake_rate": 0.04435483870967742,
-   "real_rate": 0.0,
-   "lift": 0.04435483870967742
-  },
-  {
-   "id": "U-J04",
-   "check": "Connects to crypto-wallet services on load",
-   "fake_rate": 0.04435483870967742,
-   "real_rate": 0.0,
-   "lift": 0.04435483870967742
-  },
-  {
-   "id": "U-C16",
-   "check": "Tiny site, big claims",
-   "fake_rate": 0.04838709677419355,
-   "real_rate": 0.004048582995951417,
-   "lift": 0.04433851377824213
-  },
-  {
-   "id": "U-D09",
-   "check": "Keyword-stuffed name",
-   "fake_rate": 0.04838709677419355,
-   "real_rate": 0.004048582995951417,
-   "lift": 0.04433851377824213
-  },
-  {
-   "id": "U-T10",
-   "check": "Bot or visitor gating",
-   "fake_rate": 0.07661290322580645,
-   "real_rate": 0.032388663967611336,
-   "lift": 0.04422423925819512
+   "id": "U-T01",
+   "check": "No HTTPS",
+   "fake_rate": 0.1,
+   "real_rate": 0.012658227848101266,
+   "lift": 0.08734177215189874
   },
   {
    "id": "U-L02",
    "check": "Consistent legal name",
-   "fake_rate": 0.004032258064516129,
-   "real_rate": 0.044534412955465584,
-   "lift": -0.04050215489094945
+   "fake_rate": 0.004347826086956522,
+   "real_rate": 0.0759493670886076,
+   "lift": -0.07160154100165107
+  },
+  {
+   "id": "U-D14",
+   "check": "Enforced DMARC policy",
+   "fake_rate": 0.004347826086956522,
+   "real_rate": 0.06751054852320675,
+   "lift": -0.06316272243625022
+  },
+  {
+   "id": "U-D09",
+   "check": "Keyword-stuffed name",
+   "fake_rate": 0.07391304347826087,
+   "real_rate": 0.016877637130801686,
+   "lift": 0.05703540634745918
+  },
+  {
+   "id": "U-D13",
+   "check": "No SPF record",
+   "fake_rate": 0.013043478260869565,
+   "real_rate": 0.06751054852320675,
+   "lift": -0.05446707026233718
   },
   {
    "id": "U-L06",
    "check": "Privacy policy",
-   "fake_rate": 0.028225806451612902,
-   "real_rate": 0.06477732793522267,
-   "lift": -0.03655152148360977
+   "fake_rate": 0.043478260869565216,
+   "real_rate": 0.09282700421940929,
+   "lift": -0.04934874334984407
+  },
+  {
+   "id": "U-P05",
+   "check": "Profile links",
+   "fake_rate": 0.004347826086956522,
+   "real_rate": 0.05063291139240506,
+   "lift": -0.04628508530544854
+  },
+  {
+   "id": "U-T04",
+   "check": "Certificate shared with unrelated domains",
+   "fake_rate": 0.0,
+   "real_rate": 0.04219409282700422,
+   "lift": -0.04219409282700422
+  },
+  {
+   "id": "U-T10",
+   "check": "Bot or visitor gating",
+   "fake_rate": 0.08695652173913043,
+   "real_rate": 0.046413502109704644,
+   "lift": 0.04054301962942579
+  },
+  {
+   "id": "U-C03",
+   "check": "Contradictions across pages",
+   "fake_rate": 0.0,
+   "real_rate": 0.03375527426160337,
+   "lift": -0.03375527426160337
+  },
+  {
+   "id": "U-A07",
+   "check": "Valid US phone number",
+   "fake_rate": 0.008695652173913044,
+   "real_rate": 0.04219409282700422,
+   "lift": -0.033498440653091176
   }
  ],
  "false_positives": [
   {
-   "url": "https://avscms.com/",
+   "url": "https://coregmed.com/",
    "band": "Likely fake",
-   "gates": [
-    "U-B06"
-   ],
-   "fired": [
-    "U-A09",
-    "U-B06",
-    "U-D01",
-    "U-L01"
-   ]
-  },
-  {
-   "url": "https://jimmylv.github.io/",
-   "band": "High risk",
    "gates": [],
    "fired": [
     "U-A10",
-    "U-J01",
+    "U-B19",
+    "U-C12",
+    "U-D01",
+    "U-D02",
+    "U-D12",
     "U-L01",
-    "U-P01",
-    "U-T08"
+    "U-T07"
    ]
   },
   {
-   "url": "https://idamantotovac.com/",
+   "url": "https://ixcf9uy2k.com/",
    "band": "High risk",
    "gates": [],
    "fired": [
-    "U-A09",
     "U-A10",
     "U-D01",
     "U-D02",
     "U-D12",
-    "U-I02",
+    "U-D21",
     "U-L01",
-    "U-L06"
+    "U-T10"
    ]
   },
   {
-   "url": "https://steampowered.com/",
+   "url": "https://office.com/",
    "band": "Likely fake",
    "gates": [
-    "U-B01"
+    "U-D08",
+    "U-I01"
    ],
    "fired": [
-    "U-B01",
+    "U-C13",
     "U-D01",
-    "U-I02",
-    "U-I14",
-    "U-L02",
-    "U-P01",
+    "U-D08",
+    "U-D12",
+    "U-I01",
     "U-T05"
    ]
   },
   {
-   "url": "https://next.tw/",
+   "url": "https://n7a9u6d8.com/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-D01",
+    "U-D12",
+    "U-D21",
+    "U-J01",
+    "U-L01"
+   ]
+  },
+  {
+   "url": "https://qoption.co/",
    "band": "Likely fake",
    "gates": [
-    "U-L04"
+    "U-T07"
    ],
    "fired": [
-    "U-A10",
-    "U-D01",
-    "U-D12",
-    "U-L01",
-    "U-L04",
-    "U-P01",
-    "U-T03"
-   ]
-  },
-  {
-   "url": "https://modernbetsmedia.uk/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A09",
-    "U-A10",
-    "U-D01",
-    "U-D02",
-    "U-D12",
-    "U-H04",
-    "U-H05",
-    "U-L01"
-   ]
-  },
-  {
-   "url": "https://leishan.net/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A10",
-    "U-D01",
-    "U-D02",
-    "U-D12",
-    "U-H05",
-    "U-L01",
-    "U-P01",
-    "U-T06"
-   ]
-  },
-  {
-   "url": "https://laowang4444.com/",
-   "band": "Likely fake",
-   "gates": [],
-   "fired": [
-    "U-A09",
+    "INV-19",
     "U-A10",
     "U-B12",
-    "U-C11",
-    "U-D12",
-    "U-H02",
-    "U-I07",
-    "U-L01"
+    "U-D01",
+    "U-D13",
+    "U-J01",
+    "U-L01",
+    "U-L04"
    ]
   },
   {
-   "url": "https://larooza.study/",
+   "url": "https://pl-hotels.com/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-C11",
+    "U-D01",
+    "U-D12",
+    "U-L06"
+   ]
+  },
+  {
+   "url": "https://popularinsightstyle.nl/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A09",
+    "U-A10",
+    "U-D01",
+    "U-D12",
+    "U-H04"
+   ]
+  },
+  {
+   "url": "https://gebyardominus.com.in/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A09",
+    "U-A10",
+    "U-C12",
+    "U-D01",
+    "U-D02",
+    "U-D12",
+    "U-L06",
+    "U-T05"
+   ]
+  },
+  {
+   "url": "https://q3h7m2.com/",
    "band": "High risk",
    "gates": [],
    "fired": [
     "U-A10",
     "U-D01",
     "U-D02",
-    "U-D05",
+    "U-D12",
+    "U-D21",
     "U-L01",
-    "U-P01",
-    "U-T06"
+    "U-T10"
    ]
   },
   {
-   "url": "https://sav.com/",
+   "url": "https://beleggen.nl/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-C12",
+    "U-C14",
+    "U-D01",
+    "U-H04",
+    "U-L02",
+    "U-T04"
+   ]
+  },
+  {
+   "url": "https://henleyglobal.com/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "HOME-03",
+    "INV-10",
+    "U-A07",
+    "U-D01",
+    "U-I07",
+    "U-J03",
+    "U-T05"
+   ]
+  },
+  {
+   "url": "https://foxbusiness.com/",
    "band": "Likely fake",
    "gates": [
     "INV-17"
    ],
    "fired": [
+    "HOME-03",
     "INV-17",
-    "U-A10",
+    "LEND-04",
+    "U-C03",
+    "U-C05",
     "U-D01",
-    "U-D11",
-    "U-L01",
-    "U-P01"
+    "U-L02"
    ]
   },
   {
-   "url": "https://privatesection.de/",
+   "url": "https://thethaovanhoa.vn/",
    "band": "High risk",
    "gates": [],
    "fired": [
-    "U-A10",
+    "U-A07",
+    "U-C12",
     "U-D13",
     "U-L01",
-    "U-P01",
-    "U-T04"
+    "U-L06"
    ]
   },
   {
-   "url": "https://techcrunch.com/",
-   "band": "Likely fake",
-   "gates": [
-    "U-P02"
-   ],
+   "url": "https://cnbc.com/",
+   "band": "High risk",
+   "gates": [],
    "fired": [
+    "LEND-04",
     "U-A10",
-    "U-B08",
+    "U-C07",
     "U-D01",
-    "U-H04",
-    "U-I07",
+    "U-L02",
     "U-P02",
-    "U-P05",
-    "U-T05"
+    "U-T03"
    ]
   },
   {
-   "url": "https://cardekho.com/",
-   "band": "Likely fake",
-   "gates": [
-    "JOB-01"
-   ],
+   "url": "https://eliysites.com/",
+   "band": "High risk",
+   "gates": [],
    "fired": [
-    "BANK-06",
-    "JOB-01",
-    "U-A07",
-    "U-D01",
-    "U-L01",
-    "U-L05",
-    "U-P01",
-    "U-T05"
-   ]
-  },
-  {
-   "url": "https://dragon138jx29.com/",
-   "band": "Likely fake",
-   "gates": [
-    "U-L04"
-   ],
-   "fired": [
-    "U-A09",
     "U-A10",
+    "U-C12",
     "U-D01",
     "U-D02",
     "U-D12",
-    "U-I02",
-    "U-L01",
-    "U-L04"
+    "U-D14",
+    "U-T10"
    ]
   },
   {
-   "url": "https://shadowlibraries.github.io/",
+   "url": "https://sildemedx.com/",
    "band": "High risk",
    "gates": [],
    "fired": [
-    "U-A10",
-    "U-L01",
-    "U-L04",
-    "U-P01"
-   ]
-  },
-  {
-   "url": "https://anuraghazra.github.io/",
-   "band": "Likely fake",
-   "gates": [
-    "U-I07"
-   ],
-   "fired": [
-    "U-A10",
-    "U-D12",
-    "U-D18",
-    "U-I07",
-    "U-L01",
-    "U-L06",
-    "U-P01",
-    "U-T01"
-   ]
-  },
-  {
-   "url": "https://fossasia.github.io/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A10",
-    "U-J01",
-    "U-L01",
-    "U-P01",
-    "U-T08"
-   ]
-  },
-  {
-   "url": "https://excavatenearbywand.com/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A10",
-    "U-D12",
-    "U-L01",
-    "U-P01"
-   ]
-  },
-  {
-   "url": "https://ozmobiles.com.au/",
-   "band": "Likely fake",
-   "gates": [
-    "INV-05"
-   ],
-   "fired": [
-    "INV-05",
-    "U-B04",
-    "U-D15",
-    "U-I02",
-    "U-P01",
-    "U-T05"
-   ]
-  },
-  {
-   "url": "https://telehash.github.io/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A10",
-    "U-D12",
-    "U-D18",
-    "U-L01",
-    "U-P01",
-    "U-T01"
-   ]
-  },
-  {
-   "url": "https://jerukbet-thefav.site/",
-   "band": "Likely fake",
-   "gates": [
-    "U-L04"
-   ],
-   "fired": [
-    "U-A10",
+    "RX-04",
     "U-D01",
     "U-D02",
-    "U-D05",
     "U-D12",
-    "U-L01",
-    "U-L04",
-    "U-P01"
-   ]
-  },
-  {
-   "url": "https://dmarman.github.io/",
-   "band": "High risk",
-   "gates": [],
-   "fired": [
-    "U-A10",
-    "U-D12",
-    "U-D18",
-    "U-J01",
-    "U-L01",
-    "U-P01"
+    "U-H05",
+    "U-L01"
    ]
   },
   {
@@ -607,191 +514,270 @@
    "gates": [],
    "fired": [
     "U-A10",
-    "U-B08",
     "U-L01",
-    "U-P01",
     "U-T10"
    ]
   },
   {
-   "url": "https://royal-phoenix-cheerleader.de/",
+   "url": "https://fnyfeds.com/",
    "band": "High risk",
    "gates": [],
    "fired": [
-    "INV-10",
     "U-A10",
-    "U-D09",
     "U-D12",
+    "U-D21",
     "U-L01",
-    "U-L04",
-    "U-P01"
+    "U-T10"
    ]
   },
   {
-   "url": "https://morvanzhou.github.io/",
+   "url": "https://racesport.nl/",
    "band": "High risk",
    "gates": [],
    "fired": [
-    "U-A07",
-    "U-D20",
+    "U-A10",
+    "U-C12",
+    "U-D01",
+    "U-D13",
+    "U-H04",
     "U-L01",
-    "U-P01",
-    "U-T08"
+    "U-L06"
+   ]
+  },
+  {
+   "url": "https://telehash.github.io/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-D01",
+    "U-D12",
+    "U-L01",
+    "U-T01"
+   ]
+  },
+  {
+   "url": "https://senior4d70.shop/",
+   "band": "Likely fake",
+   "gates": [
+    "U-L04"
+   ],
+   "fired": [
+    "U-A10",
+    "U-C12",
+    "U-D05",
+    "U-D12",
+    "U-D21",
+    "U-L04",
+    "U-L06",
+    "U-T05"
+   ]
+  },
+  {
+   "url": "https://retrogametalk.com/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-B13",
+    "U-H04"
+   ]
+  },
+  {
+   "url": "https://lacasadelbebeshop.es/",
+   "band": "Likely fake",
+   "gates": [
+    "U-L04"
+   ],
+   "fired": [
+    "U-A07",
+    "U-C12",
+    "U-D12",
+    "U-L04"
+   ]
+  },
+  {
+   "url": "https://pg2iz7h7h0.com/",
+   "band": "Likely fake",
+   "gates": [],
+   "fired": [
+    "U-A10",
+    "U-D01",
+    "U-D02",
+    "U-D12",
+    "U-D21",
+    "U-L01",
+    "U-T10"
+   ]
+  },
+  {
+   "url": "https://alldiwagame.com/",
+   "band": "High risk",
+   "gates": [],
+   "fired": [
+    "INV-05",
+    "U-A09",
+    "U-A10",
+    "U-C12",
+    "U-C14",
+    "U-D01",
+    "U-D13",
+    "U-D14"
    ]
   }
  ],
  "false_negatives": [
   {
-   "url": "http://kocoenlogien.gitbook.io/",
+   "url": "https://telegra.ph/DHQ-09-17",
+   "band": "Low risk",
+   "source": "phishing.database"
+  },
+  {
+   "url": "http://acdi-my.sharepoint.us/:u:/g/personal/bheinrich_acdi_com/EbhERKSPOXdKhsPldq4NlkkBxzzYKtyeY1ncDmv7ScwCUQ?e=4:hXOIR9&fromShare=true",
+   "band": "Low risk",
+   "source": "phishing.database"
+  },
+  {
+   "url": "http://5x.to/tc4jg6ou8c",
+   "band": "Low risk",
+   "source": "phishing.database"
+  },
+  {
+   "url": "https://okx-voting21.pages.dev",
+   "band": "Unverified",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://build.4yourinfo.com",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "http://kgh59l-14.mirnasalina544308gwfrpk3z.workers.dev/",
    "band": "Unverified",
    "source": "openphish"
   },
   {
-   "url": "https://www.adrianjonphotography.com",
+   "url": "http://andromedamoto.com/es",
+   "band": "Unverified",
+   "source": "phishing.database"
+  },
+  {
+   "url": "https://pages-stake.pages.dev",
    "band": "Unverified",
    "source": "scamsniffer"
   },
   {
-   "url": "https://claim-zoth.xyz",
+   "url": "http://advancedsystemrepair.com/Purchase/ASR-Pro-CCP.php?tid=&sid=&aid=",
+   "band": "Low risk",
+   "source": "phishing.database"
+  },
+  {
+   "url": "https://cellardoor.ch",
    "band": "Unverified",
    "source": "scamsniffer"
   },
   {
-   "url": "http://new-web-netcoins.square.site/",
-   "band": "Unverified",
-   "source": "openphish"
+   "url": "https://928342.us21.myftpupload.com",
+   "band": "Low risk",
+   "source": "scamsniffer"
   },
   {
-   "url": "https://pons-allocations.icu",
+   "url": "https://aurh5-wyaaa-aaaal-qkkrq-cai.icp0.io",
    "band": "Unverified",
    "source": "scamsniffer"
   },
   {
-   "url": "https://f.digital-sending.com/igit/4/eadvl84Opioeukt4keOf5mOpurc0zOc8fObe8",
+   "url": "https://pumpkingbot.fun",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://votes-papertrade.app",
+   "band": "Unverified",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://proposal-lighter.pages.dev",
+   "band": "Unverified",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "http://www.meraksoul.com/docv/Adobe_Installer.html",
    "band": "Low risk",
    "source": "openphish"
   },
   {
-   "url": "https://reviewfile-document02232023.myportfolio.com",
-   "band": "Low risk",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://admin461270.typeform.com/to/fkpprq",
-   "band": "Low risk",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://mogcoin-2n8.pages.dev",
-   "band": "Unverified",
-   "source": "scamsniffer"
-  },
-  {
-   "url": "https://automatika.gt/gamej/anuth/l6n2yh/3mail@b.c",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://ninonina.in/branch",
-   "band": "Low risk",
-   "source": "phishing.database"
-  },
-  {
-   "url": "http://splaudioprofessional.com/wp-content/netnet",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "http://castelli.gr/update/paypal/myaccount/info/success.php?enc=86d8e3090c07442b83ead486a4fcfc52&p=1&dispatch=6cd68ce6e24af9c4e9d1cf5a9d1ea45ffc792f83",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://sotrime.com/public/iogmk0i3fwiamrxhj8iefqpgn1dt4pod",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://g7hhjvnj.yachts",
-   "band": "Unverified",
-   "source": "scamsniffer"
-  },
-  {
-   "url": "https://www.cellardoor.ch",
-   "band": "Unverified",
-   "source": "scamsniffer"
-  },
-  {
-   "url": "https://liceosanroque.cl/huntington.com-web-app-cleint-help-login/huntington/ynmqxmgi=",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://ssaidi.com/op/wallet/wallet-restoration-rd772",
-   "band": "Unverified",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://moncar.com.mx/package/bibaztgkmv4176",
-   "band": "Low risk",
-   "source": "phishing.database"
-  },
-  {
-   "url": "https://info-pemenangmidyear88.blogspot.com/",
+   "url": "https://ehay.item.dis-labs.com/",
    "band": "Unverified",
    "source": "openphish"
   },
   {
-   "url": "https://msrofcny.org",
-   "band": "Low risk",
-   "source": "scamsniffer"
-  },
-  {
-   "url": "http://www.bkmetalsheetram.com/blog/mac/lsesion.php?150e17fa353f3228707cd1982347c7af=",
+   "url": "http://0339002.gentlebrooksports.org/gate.html?location=894cf63f96edf469428035f875c82422",
    "band": "Unverified",
    "source": "phishing.database"
   },
   {
-   "url": "https://web3blocknetwork.com",
-   "band": "Unverified",
-   "source": "scamsniffer"
-  },
-  {
-   "url": "https://www.pokechamp.gg",
+   "url": "https://1op5lrgj.boats",
    "band": "Low risk",
    "source": "scamsniffer"
   },
   {
-   "url": "https://npc-vote.pages.dev",
-   "band": "Unverified",
+   "url": "https://ng51sc6q.cyou",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://c66nj3gs.boats",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://iriq16r9.motorcycles",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://1kbbcb1o.boats",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://raqo4be7.yachts",
+   "band": "Low risk",
+   "source": "scamsniffer"
+  },
+  {
+   "url": "https://e2mgwnkg.yachts",
+   "band": "Low risk",
    "source": "scamsniffer"
   }
  ],
  "histogram": {
   "fake": [
-   7,
+   14,
+   27,
+   2,
+   0,
+   10,
    6,
-   7,
-   6,
-   124,
+   5,
+   5,
    13,
-   21,
-   4,
-   20,
-   40
+   148
   ],
   "real": [
-   154,
-   37,
-   17,
-   9,
-   6,
-   9,
-   0,
-   1,
+   185,
+   16,
    3,
-   11
+   1,
+   15,
+   3,
+   3,
+   1,
+   1,
+   9
   ]
  },
- "median_seconds": 92.4
+ "median_seconds": 60.2
 }
