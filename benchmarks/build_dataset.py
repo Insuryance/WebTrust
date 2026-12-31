@@ -51,15 +51,19 @@ def openphish():
 
 
 def phishing_database(sample=6000):
-    """Phishing.Database: the ACTIVE-NOW list when it is populated, otherwise a sample of ACTIVE."""
-    base = "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/"
-    for name in ("phishing-links-ACTIVE-NOW.txt", "phishing-links-NEW-today.txt", "phishing-links-ACTIVE.txt"):
+    """Phishing.Database: the data files moved to phish.co.za (the GitHub copies are now empty).
+    Try the new home first, then the old GitHub paths."""
+    sources = ["https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+               "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-NEW-today.txt",
+               "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE.txt"]
+    for src in sources:
         try:
-            t = get(base + name, timeout=180).text
+            t = get(src, timeout=180).text
         except Exception as exc:
-            print(f"phishing.database {name} unavailable:", exc, file=sys.stderr)
+            print(f"phishing.database {src} unavailable:", exc, file=sys.stderr)
             continue
-        urls = [l.strip() for l in t.splitlines() if l.startswith("http")]
+        urls = [line.strip() for line in t.splitlines() if line.startswith("http")]
+        print(f"phishing.database {src}: {len(urls)} links", file=sys.stderr)
         if len(urls) >= 200:
             random.Random(len(urls)).shuffle(urls)
             return urls[:sample]
@@ -202,7 +206,21 @@ def main():
                 out.append(c)
         return out
 
-    rows = pick_live(fresh(fake), a.fake, a.seed, 1) + pick_live(fresh(real), a.real, a.seed + 1, 0)
+    # Fakes: an equal quota per feed, topped up from the others when a feed runs short. Without
+    # quotas one big feed (ScamSniffer's 4,300 drainer domains on 2026-12-31) decides the result.
+    fake_rows, quota = [], -(-a.fake // max(1, len(by)))
+    leftovers = []
+    for src in sorted(by):
+        cands = fresh([c for c in fake if c[1] == src])
+        got = pick_live(cands, quota, a.seed, 1)
+        fake_rows += got
+        taken = {u for u, _, _ in got}
+        leftovers += [c for c in cands if c[0] not in taken]
+    if len(fake_rows) < a.fake:
+        have = {parse_host(urlparse(u).hostname or "").site for u, _, _ in fake_rows}
+        leftovers = [c for c in leftovers if parse_host(urlparse(c[0]).hostname or "").site not in have]
+        fake_rows += pick_live(leftovers, a.fake - len(fake_rows), a.seed + 7, 1)
+    rows = fake_rows[: a.fake] + pick_live(fresh(real), a.real, a.seed + 1, 0)
     with open(a.out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["url", "label", "source"])

@@ -6,7 +6,7 @@ WebTrust checks a website the way a fraud analyst would. It looks at the domain,
 
 ![A toll-payment phishing page: 99%, likely fake, maker and checker agree](docs/verdict-fake.png)
 
-- **234 checks**, 183 automated, every one documented with how it is computed ([the full list](#the-checks)).
+- **235 checks**, 184 automated, every one documented with how it is computed ([the full list](#the-checks)).
 - **Maker-checker.** Two captures, two scoring methods, one verdict only when they agree.
 - **Your side of the story.** Eight questions about how the link reached you, because that often says more than the site does.
 - **Open-source detection built in**: IOK phishing-kit rules, dnstwist look-alike domains, and techniques from Phishpedia, PhishIntention, Lookyloo and kitphishr.
@@ -115,7 +115,7 @@ WebTrust never shows "Low risk" while the two disagree. It also won't show "Low 
 
 ## The checks
 
-234 checks in twelve layers that apply to every website (including the link itself and what the page does once a browser runs it), plus nine US industry packs that switch on when the page text matches: investing and crypto, banking and payments, loans and credit, online stores, jobs, rentals, tech support, charities, health and pharmacy. Run `webtrust catalog` to see them all, with ● for automated and ○ for manual. The source of truth is [`src/webtrust/data/catalog.json`](src/webtrust/data/catalog.json).
+235 checks in twelve layers that apply to every website (including the link itself and what the page does once a browser runs it), plus nine US industry packs that switch on when the page text matches: investing and crypto, banking and payments, loans and credit, online stores, jobs, rentals, tech support, charities, health and pharmacy. Run `webtrust catalog` to see them all, with ● for automated and ○ for manual. The source of truth is [`src/webtrust/data/catalog.json`](src/webtrust/data/catalog.json).
 
 | Layer | Examples |
 |---|---|
@@ -154,7 +154,7 @@ Checked against the best-known open-source projects in December 2026.
 | [Phishpedia](https://github.com/lindsey98/Phishpedia), [PhishIntention](https://github.com/lindsey98/PhishIntention), [PhishLLM](https://github.com/code-philia/PhishLLM) (USENIX Security 2021, 2022, 2024) | Find the brand a page shows (logo detection, an LLM in PhishLLM) and flag it when the domain isn't the brand's. | They need a GPU model and a curated brand list, and cover brand phishing only. WebTrust also covers sites that impersonate nobody (fake shops, investment platforms, loan and job scams) and explains each flag in words. It lacks their screenshot-level logo detection. |
 | [PhishLang](https://github.com/UTA-SPRLab/phishlang) (NDSS 2026) | A small language model over page source, shipped as a fully client-side Chrome extension. | A learned model gives no per-signal reasons. WebTrust's extension calls your local scanner rather than running in the browser. |
 | [Lookyloo](https://github.com/Lookyloo/lookyloo) (CIRCL) | Captures a page in a browser and maps every domain it calls, for analysts. | Lookyloo gives an analyst the evidence; WebTrust turns evidence into a verdict for a non-expert. |
-| [phishing_catcher](https://github.com/x0rz/phishing_catcher) | Scores newly certified domain names by suspicious keywords, from the Certificate Transparency stream. | It reads names only and never opens the page. WebTrust's name checks (U-D09, U-U06) are a small part of 234. |
+| [phishing_catcher](https://github.com/x0rz/phishing_catcher) | Scores newly certified domain names by suspicious keywords, from the Certificate Transparency stream. | It reads names only and never opens the page. WebTrust's name checks (U-D09, U-U06) are a small part of 235. |
 | Typical "phishing URL detection" repos | 20–30 URL features, a random forest, 95%+ on a fixed Kaggle dataset. | Accuracy on an old, fixed dataset says little about today's phishing. WebTrust is tested every week on live sites it has never seen, and every run is published. |
 
 What no project above does that WebTrust does: maker-checker verdicts (two independent scans that must agree), questions about how the link reached you, US industry packs, and a weekly public benchmark on unseen live sites.
@@ -165,7 +165,7 @@ What no project above does that WebTrust does: maker-checker verdicts (two indep
 POST /api/scan        {"url": "example.com", "answers": {"c1": 5}, "checker": true}
 POST /api/example/{name}
 GET  /api/questions   the eight customer questions
-GET  /api/catalog     all 234 checks, with which are automated
+GET  /api/catalog     all 235 checks, with which are automated
 GET  /api/benchmark   the latest accuracy run
 ```
 
@@ -175,7 +175,7 @@ The live scanner refuses private and internal addresses (SSRF protection) and ra
 
 - **It estimates; it doesn't prove.** A brand-new honest business can score high, and a careful scammer on an aged domain can score low. "High risk" means the site could not be verified as a real business.
 - **Don't publish a score as an accusation.** Use it to decide what to verify and whether to pay.
-- **51 of the 234 checks still need a person or a public registry**: Secretary of State filings, FINRA BrokerCheck, NMLS, FDIC BankFind, Street View. The web app lists them under each verdict as "Couldn't check".
+- **51 of the 235 checks still need a person or a public registry**: Secretary of State filings, FINRA BrokerCheck, NMLS, FDIC BankFind, Street View. The web app lists them under each verdict as "Couldn't check".
 - **No screenshot analysis.** The headless browser builds the page, but WebTrust reads its text, code, requests and icon, not its pixels. A kit that copies a brand's look with no brand name, no brand icon and no tell-tale code can still pass.
 - **Calibrated on a few hundred sites.** Refit with `python benchmarks/calibrate.py <your results.jsonl>` on labelled sites from your own traffic.
 

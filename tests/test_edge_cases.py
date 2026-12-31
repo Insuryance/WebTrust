@@ -236,7 +236,10 @@ def test_month_abbreviation_is_not_lending():
 # ---- personal and project sites (December's GitHub Pages false alarms)
 
 PROJECT = ("<html><head><title>tinygrad notes</title></head><body><h1>Notes on autograd</h1>"
-           "<p>Small experiments with automatic differentiation, written up as I go.</p>"
+           "<p>Small experiments with automatic differentiation, written up as I go. Each post builds a tiny "
+           "tensor library from scratch, adds one operation at a time, and checks the gradients against finite "
+           "differences. The code is short on purpose so that every line can be read in one sitting. Topics so far "
+           "include broadcasting rules, reverse-mode accumulation, memory reuse, and why some gradients vanish.</p>"
            '<form action="https://formspree.io/f/abc" method="post"><input name=\'email\'><textarea name=\'msg\'></textarea></form>'
            "<script>location.href='https://tinygradnotes.dev/'</script></body></html>")
 
@@ -336,3 +339,19 @@ def test_flat_icons_are_never_compared(tmp_path, monkeypatch):
     routes = {url: {"text": '<html><head><link rel="icon" href="/i.png"></head><body>hi</body></html>'},
               "https://bluesquare.example.com/i.png": {"b64": b64.b64encode(buf.getvalue()).decode()}}
     assert run(url, routes)["U-I15"].triggered is False
+
+
+def test_a_blank_page_still_needs_an_identity():
+    url = "https://xsbx1dyj.yachts/"
+    res = run(url, site(**{url: "<html><head><title>Loading</title></head><body><div id=root></div></body></html>"}))
+    assert res["U-A10"].triggered
+
+
+@pytest.mark.parametrize("label,generated", [
+    ("xsbx1dyj", True), ("a48tqthd", True), ("2y7ey485", True), ("kcdcmdlt", True), ("vhnbcxen", True), ("mufttu6a", True),
+    ("google", False), ("wikipedia", False), ("1password", False), ("nytimes", False), ("tcgplayer", False), ("web3auth", False),
+    ("a16z", False), ("ridgewayplumbing", False),
+])
+def test_generated_domain_names(label, generated):
+    from webtrust.checks.domain import random_label
+    assert random_label(label) is generated

@@ -2338,5 +2338,15 @@
   "how": "The page's favicon matches a watched brand's own icon (fetched live from the brand's domain) by perceptual hash, on a site the brand doesn't own. Gate when the page also takes secrets, names the brand, is under a year old or is on a free host.",
   "signal": "gate",
   "points": "Gate, or +3"
+ },
+ {
+  "id": "U-D21",
+  "group": "Domain & DNS",
+  "scope": "universal",
+  "method": "Domain",
+  "check": "Random-looking domain name",
+  "how": "The registered name looks generated: letters and digits alternating (a48tqthd) or almost no vowels (kcdcmdlt). Six characters or more.",
+  "signal": "contradiction",
+  "points": "+2"
  }
 ]

@@ -471,3 +471,32 @@ def archive(c: Ctx):
     if days > 730:
         return hit(-2, f"archived since {first}")
     return hit(2, f"first archived {first}") if days < 183 else clear()
+
+
+def random_label(label: str) -> bool:
+    """Names a person didn't choose: xsbx1dyj, a48tqthd, kcdcmdlt (a drainer campaign on 2026-12-31).
+
+    Digits are fine between real words (web3auth, 1password); one- or two-letter scraps between
+    digits are not (a48tqthd, mufttu6a). Without digits, a name with almost no vowels is generated.
+    """
+    label = label.lower()
+    if len(label) < 6 or not label.isalnum():
+        return False
+    letters = [ch for ch in label if ch.isalpha()]
+    switches = sum(1 for a, b in zip(label, label[1:]) if a.isdigit() != b.isdigit())
+    scraps = [seg for seg in re.split(r"\d+", label) if seg]
+    if switches >= 2 and len(letters) >= 3 and any(len(seg) <= 2 for seg in scraps):
+        return True
+    vowels = sum(ch in "aeiou" for ch in letters)
+    return len(letters) >= 6 and vowels / len(letters) < 0.2
+
+
+@check("U-D21", "protocol")
+def random_domain(c: Ctx):
+    if c.host.shared_platform:
+        return None          # U-D10 judges names on free platforms
+    if brand_owning(c.host.registrable) or c.host.registrable in c.allowlist:
+        return clear()
+    if random_label(c.host.label):
+        return hit(2, f"'{c.host.label}' looks generated, not chosen")
+    return clear()

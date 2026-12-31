@@ -121,6 +121,20 @@ class Ctx:
             return True
         return bool(COMMERCE.search(self.f.text[:200_000])) or bool(PRICE.search(self.f.text[:200_000]))
 
+    def looks_personal(self) -> bool:
+        """A page with real content that sells nothing: a blog, a portfolio, a project's docs.
+
+        A near-empty page (drainer landing pages often are) or a brand-new registered domain doesn't
+        qualify: on 2026-12-31, 280 of 389 fakes were blank pages on fresh random domains, and the
+        identity checks are what told them apart.
+        """
+        if not self.f.reachable or self.acts_commercially():
+            return False
+        if len(self.f.home_text.split()) < 60:
+            return False
+        a = self.age_days()
+        return self.host.shared_platform or a is None or a >= 180
+
     def page_cite(self) -> List[str]:
         return [f"page:{u}" for u in list(self.cap.pages)[:1]]
 
@@ -199,7 +213,7 @@ def run_checks(ctx: Ctx, needs: Set[str]) -> List[Result]:
         if ctx.host.shared_platform and describes_platform(cid):
             continue
         try:
-            if cid in BUSINESS_IDENTITY and ctx.f.reachable and not ctx.acts_commercially():
+            if cid in BUSINESS_IDENTITY and ctx.looks_personal():
                 r = clear("doesn't sell, take payment or collect personal data, so a business identity isn't expected")
             else:
                 r = d.fn(ctx)

@@ -35,7 +35,9 @@ def cache_file() -> Path:
 
 MAX_AGE = 30 * 86400
 ICON_BYTES = 300_000
-D_BITS, A_BITS = 6, 8          # bits that may differ (of 64) for a match
+# Bits that may differ (of 64 per hash). Kits copy icons outright (0-4 bits apart); at 6 and 8 bits,
+# simple shapes such as a bullseye or a letter V matched unrelated icons in the 2026-12-31 run.
+D_BITS, A_BITS = 3, 4
 MIN_DETAIL = 22.0             # grey-level standard deviation below which an icon is too plain to compare
 _lock = threading.Lock()
 _refs: Optional[Dict[str, List[dict]]] = None
