@@ -117,9 +117,18 @@ def _brand_icons(client, brand: dict) -> List[dict]:
     return out[:3]
 
 
+_ready = threading.Event()
+_fetching = False
+FETCH_DEADLINE = 120     # seconds for the whole brand-icon fetch; brands not done by then are skipped
+
+
 def references(client) -> Dict[str, List[dict]]:
-    """Every watched brand's icon hashes, from the cache or fetched live."""
-    global _refs
+    """Every watched brand's icon hashes, from the cache or fetched live.
+
+    One thread fetches; the others wait at most FETCH_DEADLINE and carry on without icons rather
+    than block (a stuck fetch while holding a lock froze a benchmark shard on 2026-12-31).
+    """
+    global _refs, _fetching
     with _lock:
         if _refs is not None:
             return _refs
@@ -127,23 +136,45 @@ def references(client) -> Dict[str, List[dict]]:
             data = json.loads(cache_file().read_text())
             if time.time() - data.get("fetched", 0) < MAX_AGE:
                 _refs = data["brands"]
+                _ready.set()
                 return _refs
         except (OSError, ValueError, KeyError):
             pass
         if getattr(client, "offline", False):
-            _refs = {}
-            return _refs
-        from .domains import brands
-        bs = brands()
-        with ThreadPoolExecutor(12) as ex:
-            got = list(ex.map(lambda b: (b["name"], _brand_icons(client, b)), bs))
-        _refs = {name: icons for name, icons in got if icons}
+            return {}
+        leader = not _fetching
+        _fetching = True
+    if not leader:
+        _ready.wait(FETCH_DEADLINE + 10)
+        return _refs or {}
+    from concurrent.futures import TimeoutError as FuturesTimeout
+    from concurrent.futures import as_completed
+
+    from .domains import brands
+    got = {}
+    ex = ThreadPoolExecutor(12)
+    futs = {ex.submit(_brand_icons, client, b): b["name"] for b in brands()}
+    try:
+        for f in as_completed(futs, timeout=FETCH_DEADLINE):
+            try:
+                icons = f.result()
+            except Exception:  # noqa: BLE001
+                continue
+            if icons:
+                got[futs[f]] = icons
+    except FuturesTimeout:
+        pass
+    ex.shutdown(wait=False, cancel_futures=True)
+    with _lock:
+        _refs = got
+        _ready.set()
+    if got:
         try:
             cache_file().parent.mkdir(parents=True, exist_ok=True)
-            cache_file().write_text(json.dumps({"fetched": time.time(), "brands": _refs}))
+            cache_file().write_text(json.dumps({"fetched": time.time(), "brands": got}))
         except OSError:
             pass
-        return _refs
+    return got
 
 
 def match(icon: dict, refs: Dict[str, List[dict]]) -> Optional[dict]:

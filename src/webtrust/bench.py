@@ -247,6 +247,10 @@ def run(csv_path: str, out_dir: str, workers: int = 16, limit: int = None, check
         name = f"results-{i}.jsonl"
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    # Fetch the watched brands' icons once, before any site, so no scan waits on them.
+    from . import visual
+    n = len(visual.references(LiveClient(timeout=10)))
+    print(f"brand icons ready for {n} brands", file=sys.stderr)
     done = []
     with ThreadPoolExecutor(workers) as ex, open(out / name, "w") as fh:
         futs = [ex.submit(_one, r, checker, max_pages) for r in rows]
